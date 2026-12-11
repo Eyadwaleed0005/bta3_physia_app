@@ -1,37 +1,26 @@
-import 'package:equatable/equatable.dart';
+import 'package:bta3_physia/core/errors/error_model/app_error_model.dart';
 
-enum HomeViewMode {
-  contentWithLive,
-  contentNoLive,
-  emptyGrade,
-  failure,
-  loading,
+import '../../domain/entities/home_entity.dart';
+
+sealed class HomeState {
+  const HomeState({this.studentName, this.gradeName});
+
+  final String? studentName;
+  final String? gradeName;
 }
 
-class HomeState extends Equatable {
-  const HomeState({
-    this.viewMode = HomeViewMode.contentWithLive,
-    this.userName = 'أحمد محمد',
-    this.unreadNotificationsCount = 2,
-  });
+final class HomeLoading extends HomeState {
+  const HomeLoading({super.studentName, super.gradeName});
+}
 
-  final HomeViewMode viewMode;
-  final String userName;
-  final int unreadNotificationsCount;
+final class HomeLoaded extends HomeState {
+  const HomeLoaded({required this.data, super.studentName, super.gradeName});
 
-  HomeState copyWith({
-    HomeViewMode? viewMode,
-    String? userName,
-    int? unreadNotificationsCount,
-  }) {
-    return HomeState(
-      viewMode: viewMode ?? this.viewMode,
-      userName: userName ?? this.userName,
-      unreadNotificationsCount:
-          unreadNotificationsCount ?? this.unreadNotificationsCount,
-    );
-  }
+  final HomeEntity data;
+}
 
-  @override
-  List<Object?> get props => [viewMode, userName, unreadNotificationsCount];
+final class HomeFailure extends HomeState {
+  const HomeFailure({required this.error, super.studentName, super.gradeName});
+
+  final AppErrorModel error;
 }

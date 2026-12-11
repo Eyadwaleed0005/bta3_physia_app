@@ -5,31 +5,37 @@ abstract final class FirebaseErrorHandler {
   static AppErrorModel handleFirestore(String code) {
     return switch (code) {
       FirebaseErrorCodes.permissionDenied => const AppErrorModel(
-        code: 'access_denied',
+        code: FirebaseErrorCodes.accessDenied,
         message: 'ليس لديك صلاحية لعرض هذه البيانات.',
         type: AppErrorType.authorization,
         isRetryable: false,
       ),
       FirebaseErrorCodes.unauthenticated => const AppErrorModel(
-        code: 'authentication_required',
+        code: FirebaseErrorCodes.authenticationRequired,
         message: 'سجّل الدخول للمتابعة.',
         type: AppErrorType.authentication,
         isRetryable: false,
       ),
       FirebaseErrorCodes.unavailable => const AppErrorModel(
-        code: 'service_unavailable',
+        code: FirebaseErrorCodes.serviceUnavailable,
         message: 'الخدمة غير متاحة حاليًا. حاول مرة أخرى لاحقًا.',
         type: AppErrorType.server,
         isRetryable: true,
       ),
       FirebaseErrorCodes.deadlineExceeded => const AppErrorModel(
-        code: 'request_timeout',
+        code: FirebaseErrorCodes.requestTimeout,
         message: 'انتهت مهلة الطلب. حاول مرة أخرى.',
         type: AppErrorType.timeout,
         isRetryable: true,
       ),
+      FirebaseErrorCodes.invalidHomeData => const AppErrorModel(
+        code: FirebaseErrorCodes.invalidHomeData,
+        message: 'تعذّر قراءة بيانات الصفحة الرئيسية.',
+        type: AppErrorType.unknown,
+        isRetryable: false,
+      ),
       _ => const AppErrorModel(
-        code: 'unexpected_error',
+        code: FirebaseErrorCodes.unexpectedError,
         message: 'حدث خطأ أثناء تحميل البيانات.',
         type: AppErrorType.unknown,
         isRetryable: false,
@@ -39,71 +45,72 @@ abstract final class FirebaseErrorHandler {
 
   static AppErrorModel handleAuth(String code) {
     return switch (code) {
+      FirebaseErrorCodes.unauthenticated => handleFirestore(code),
       FirebaseErrorCodes.invalidCredential => const AppErrorModel(
-        code: 'invalid_credentials',
+        code: FirebaseErrorCodes.invalidCredentials,
         message: 'تحقّق من البريد الإلكتروني وكلمة المرور.',
         type: AppErrorType.authentication,
         isRetryable: false,
       ),
       FirebaseErrorCodes.emailAlreadyInUse => const AppErrorModel(
-        code: 'email_already_in_use',
+        code: FirebaseErrorCodes.emailAlreadyInUseAppCode,
         message: 'هذا البريد الإلكتروني مستخدم بالفعل. جرّب تسجيل الدخول.',
         type: AppErrorType.conflict,
         isRetryable: false,
       ),
       FirebaseErrorCodes.userDisabled ||
       FirebaseErrorCodes.accountInactive => const AppErrorModel(
-        code: 'account_inactive',
+        code: FirebaseErrorCodes.accountInactiveAppCode,
         message: 'حسابك موقوف. تواصل مع المدرّس.',
         type: AppErrorType.authorization,
         isRetryable: false,
       ),
       FirebaseErrorCodes.networkRequestFailed => const AppErrorModel(
-        code: 'network_error',
+        code: FirebaseErrorCodes.networkError,
         message: 'تحقّق من اتصالك بالإنترنت وحاول مرة أخرى.',
         type: AppErrorType.network,
         isRetryable: true,
       ),
       FirebaseErrorCodes.tooManyRequests => const AppErrorModel(
-        code: 'too_many_requests',
+        code: FirebaseErrorCodes.tooManyRequestsAppCode,
         message:
             'تجاوزت الحد المسموح به للمحاولات. انتظر قليلًا ثم حاول مجددًا.',
         type: AppErrorType.rateLimit,
         isRetryable: false,
       ),
       FirebaseErrorCodes.operationNotAllowed => const AppErrorModel(
-        code: 'auth_operation_not_allowed',
+        code: FirebaseErrorCodes.authOperationNotAllowed,
         message: 'الخدمة غير متاحة حاليًا. تواصل مع الدعم.',
         type: AppErrorType.server,
         isRetryable: false,
       ),
       FirebaseErrorCodes.gradeUnavailable => const AppErrorModel(
-        code: 'grade_unavailable',
+        code: FirebaseErrorCodes.gradeUnavailableAppCode,
         message: 'الصف الذي اخترته لم يعد متاحًا. اختر صفًا آخر.',
         type: AppErrorType.validation,
         isRetryable: false,
       ),
       FirebaseErrorCodes.alreadyLoggedIn => const AppErrorModel(
-        code: 'already_logged_in',
+        code: FirebaseErrorCodes.alreadyLoggedInAppCode,
         message: 'توجد جلسة دخول نشطة لهذا الحساب. تواصل مع المدرّس لإنهائها.',
         type: AppErrorType.conflict,
         isRetryable: false,
       ),
       FirebaseErrorCodes.studentProfileMissing => const AppErrorModel(
-        code: 'student_profile_missing',
+        code: FirebaseErrorCodes.studentProfileMissingAppCode,
         message: 'تعذّر العثور على ملف الطالب. تواصل مع المدرّس.',
         type: AppErrorType.notFound,
         isRetryable: false,
       ),
       FirebaseErrorCodes.loginUserMissing ||
       FirebaseErrorCodes.registrationUserMissing => const AppErrorModel(
-        code: 'auth_user_missing',
+        code: FirebaseErrorCodes.authUserMissing,
         message: 'تعذّر إكمال العملية. تواصل مع الدعم.',
         type: AppErrorType.unknown,
         isRetryable: false,
       ),
       _ => const AppErrorModel(
-        code: 'unexpected_auth_error',
+        code: FirebaseErrorCodes.unexpectedAuthError,
         message: 'حدث خطأ أثناء تنفيذ العملية.',
         type: AppErrorType.unknown,
         isRetryable: false,
@@ -130,7 +137,7 @@ abstract final class FirebaseErrorHandler {
       FirebaseErrorCodes.unavailable ||
       FirebaseErrorCodes.deadlineExceeded => handleFirestore(code),
       _ => const AppErrorModel(
-        code: 'student_profile_creation_failed',
+        code: FirebaseErrorCodes.studentProfileCreationFailed,
         message: 'تعذّر إنشاء ملف الطالب.',
         type: AppErrorType.unknown,
         isRetryable: false,

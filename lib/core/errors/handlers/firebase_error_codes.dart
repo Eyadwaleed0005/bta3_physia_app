@@ -24,4 +24,26 @@ abstract final class FirebaseErrorCodes {
   static const String invalidStudentProfileResponse =
       'invalid-student-profile-response';
   static const String functionDetailsCodeKey = 'code';
+
+  static const String accessDenied = 'access_denied';
+  static const String authenticationRequired = 'authentication_required';
+  static const String serviceUnavailable = 'service_unavailable';
+  static const String requestTimeout = 'request_timeout';
+  static const String unexpectedError = 'unexpected_error';
+  static const String invalidHomeData = 'invalid_home_data';
+
+  static const String invalidCredentials = 'invalid_credentials';
+  static const String emailAlreadyInUseAppCode = 'email_already_in_use';
+  static const String accountInactiveAppCode = 'account_inactive';
+  static const String networkError = 'network_error';
+  static const String tooManyRequestsAppCode = 'too_many_requests';
+  static const String authOperationNotAllowed = 'auth_operation_not_allowed';
+  static const String gradeUnavailableAppCode = 'grade_unavailable';
+  static const String alreadyLoggedInAppCode = 'already_logged_in';
+  static const String studentProfileMissingAppCode = 'student_profile_missing';
+  static const String authUserMissing = 'auth_user_missing';
+  static const String unexpectedAuthError = 'unexpected_auth_error';
+
+  static const String studentProfileCreationFailed =
+      'student_profile_creation_failed';
 }

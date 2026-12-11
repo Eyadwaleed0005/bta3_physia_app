@@ -1,4 +1,6 @@
 import 'package:bta3_physia/app/dependency_injection/service_locator.dart';
+import 'package:bta3_physia/core/constant/main_navigation_tabs.dart';
+import 'package:bta3_physia/core/style/app_color.dart';
 import 'package:bta3_physia/features/courses/presentation/cubit/course_cubit.dart';
 import 'package:bta3_physia/features/courses/presentation/screens/courses_screen.dart';
 import 'package:bta3_physia/features/home/presentation/cubit/home_cubit.dart';
@@ -6,7 +8,6 @@ import 'package:bta3_physia/features/home/presentation/screens/home_screen.dart'
 import 'package:bta3_physia/features/live/presentation/cubit/live_cubit.dart';
 import 'package:bta3_physia/features/live/presentation/screens/live_screen.dart';
 import 'package:bta3_physia/features/main_navigation/presentation/cubit/bottom_navigation_cubit.dart';
-import 'package:bta3_physia/core/constant/main_navigation_tabs.dart';
 import 'package:bta3_physia/features/main_navigation/presentation/widgets/custom_bottom_nav_bar.dart';
 import 'package:bta3_physia/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:bta3_physia/features/profile/presentation/screens/profile_screen.dart';
@@ -43,6 +44,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       value: _bottomNavigationCubit,
       child: SafeArea(
         child: Scaffold(
+          backgroundColor: ColorPalette.screenBackground,
           extendBody: true,
           body: BlocBuilder<BottomNavigationCubit, int>(
             builder: (BuildContext context, int selectedIndex) {
@@ -50,6 +52,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                 0,
                 MainNavigationTabs.count - 1,
               );
+
               return KeyedSubtree(
                 key: ValueKey<String>(_screenKey(currentIndex: currentIndex)),
                 child: _buildScreen(

@@ -9,4 +9,12 @@ abstract final class FirestoreFields {
   static const String gradeId = 'gradeId';
   static const String loggin = 'loggin';
   static const String isActive = 'isActive';
+
+  static const String title = 'title';
+  static const String description = 'description';
+  static const String coverPath = 'coverPath';
+  static const String isFree = 'isFree';
+  static const String isPublished = 'isPublished';
+
+  static const String liveSessionJoinUrl = 'meetingUrl';
 }
