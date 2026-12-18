@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bta3_physia/app/dependency_injection/service_locator.dart';
 import 'package:bta3_physia/app/routes/screen_routes/route_names.dart';
 import 'package:bta3_physia/features/notifications/presentation/cubit/notifications_cubit.dart';
@@ -11,34 +13,14 @@ abstract final class NotificationsRoutes {
   static Route<dynamic>? generateRoute(RouteSettings settings) {
     switch (settings.name) {
       case RouteNames.notificationsScreen:
-
-        // maybe need it when opening notifications from notification center
-
-        /* NotificationsViewMode initialMode = NotificationsViewMode.unavailable;
-        NotificationFilter initialFilter = NotificationFilter.all;
-
-        final Object? arguments = settings.arguments;
-        if (arguments is NotificationsViewMode) {
-          initialMode = arguments;
-        } else if (arguments is NotificationFilter) {
-          initialFilter = arguments;
-        } else if (arguments is Map) {
-          if (arguments['mode'] is NotificationsViewMode) {
-            initialMode = arguments['mode'] as NotificationsViewMode;
-          }
-          if (arguments['filter'] is NotificationFilter) {
-            initialFilter = arguments['filter'] as NotificationFilter;
-          }
-        } */
+        final cubit = getIt<NotificationsCubit>();
+        unawaited(cubit.refresh());
 
         return MaterialPageRoute(
           settings: settings,
-          builder: (_) => BlocProvider<NotificationsCubit>(
-            create: (context) => getIt<NotificationsCubit>(),
-            child: NotificationsScreen(
-              /* initialMode: initialMode,
-              initialFilter: initialFilter, */
-            ),
+          builder: (_) => BlocProvider<NotificationsCubit>.value(
+            value: cubit,
+            child: const NotificationsScreen(),
           ),
         );
 

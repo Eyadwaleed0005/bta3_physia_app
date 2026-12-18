@@ -4,27 +4,28 @@ class SharedPreferencesHelper {
   static Future<void> saveString({
     required String key,
     required String value,
+    bool verifySuccess = false,
   }) async {
     final prefs = await SharedPreferences.getInstance();
+    final saved = await prefs.setString(key, value);
 
-    await prefs.setString(key, value);
+    if (verifySuccess && !saved) {
+      throw StateError('Failed to save string preference: $key');
+    }
   }
 
   static Future<String?> getString({required String key}) async {
     final prefs = await SharedPreferences.getInstance();
-
     return prefs.getString(key);
   }
 
   static Future<void> saveInt({required String key, required int value}) async {
     final prefs = await SharedPreferences.getInstance();
-
     await prefs.setInt(key, value);
   }
 
   static Future<int?> getInt({required String key}) async {
     final prefs = await SharedPreferences.getInstance();
-
     return prefs.getInt(key);
   }
 
@@ -33,7 +34,6 @@ class SharedPreferencesHelper {
     required bool value,
   }) async {
     final prefs = await SharedPreferences.getInstance();
-
     final isSaved = await prefs.setBool(key, value);
 
     if (!isSaved) {
@@ -43,7 +43,6 @@ class SharedPreferencesHelper {
 
   static Future<bool?> getBool({required String key}) async {
     final prefs = await SharedPreferences.getInstance();
-
     return prefs.getBool(key);
   }
 
@@ -52,31 +51,33 @@ class SharedPreferencesHelper {
     required double value,
   }) async {
     final prefs = await SharedPreferences.getInstance();
-
     await prefs.setDouble(key, value);
   }
 
   static Future<double?> getDouble({required String key}) async {
     final prefs = await SharedPreferences.getInstance();
-
     return prefs.getDouble(key);
   }
 
-  static Future<void> removeData({required String key}) async {
+  static Future<void> removeData({
+    required String key,
+    bool verifySuccess = false,
+  }) async {
     final prefs = await SharedPreferences.getInstance();
+    final removed = await prefs.remove(key);
 
-    await prefs.remove(key);
+    if (verifySuccess && !removed) {
+      throw StateError('Failed to remove preference: $key');
+    }
   }
 
   static Future<bool> containsKey({required String key}) async {
     final prefs = await SharedPreferences.getInstance();
-
     return prefs.containsKey(key);
   }
 
   static Future<void> clearAll() async {
     final prefs = await SharedPreferences.getInstance();
-
     await prefs.clear();
   }
 

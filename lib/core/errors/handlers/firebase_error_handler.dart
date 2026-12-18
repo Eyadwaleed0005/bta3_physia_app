@@ -144,4 +144,122 @@ abstract final class FirebaseErrorHandler {
       ),
     };
   }
+
+  static AppErrorModel handleDeleteAccount(String code, {Object? details}) {
+    if (code == FirebaseErrorCodes.failedPrecondition &&
+        details is Map &&
+        details[FirebaseErrorCodes.functionDetailsReasonKey] ==
+            FirebaseErrorCodes.requiresRecentLogin) {
+      return const AppErrorModel(
+        code: FirebaseErrorCodes.requiresRecentLogin,
+        message: 'أكّد كلمة المرور الحالية ثم حاول حذف الحساب مرة أخرى.',
+        type: AppErrorType.authentication,
+        isRetryable: false,
+      );
+    }
+
+    return switch (code) {
+      FirebaseErrorCodes.unauthenticated ||
+      FirebaseErrorCodes.unavailable ||
+      FirebaseErrorCodes.deadlineExceeded => handleFirestore(code),
+      FirebaseErrorCodes.permissionDenied => const AppErrorModel(
+        code: FirebaseErrorCodes.accessDenied,
+        message: 'ليس لديك صلاحية لحذف هذا الحساب.',
+        type: AppErrorType.authorization,
+        isRetryable: false,
+      ),
+      _ => AppErrorModel(
+        code: FirebaseErrorCodes.accountDeletionFailed,
+        message: 'تعذّر إكمال حذف الحساب.',
+        type: AppErrorType.server,
+        isRetryable: code == FirebaseErrorCodes.internal,
+      ),
+    };
+  }
+
+  static AppErrorModel handleUpdateEmail(String code, {Object? details}) {
+    final reason = details is Map
+        ? details[FirebaseErrorCodes.functionDetailsReasonKey]
+        : null;
+
+    if (code == FirebaseErrorCodes.internal &&
+        reason == FirebaseErrorCodes.profileSyncFailed) {
+      return const AppErrorModel(
+        code: FirebaseErrorCodes.profileSyncFailed,
+        message:
+            'اتغيّر إيميل تسجيل الدخول، لكن تعذّر تحديث ملف الطالب. '
+            'استخدم الإيميل الجديد عند تسجيل الدخول.',
+        type: AppErrorType.server,
+        isRetryable: false,
+      );
+    }
+
+    if (code == FirebaseErrorCodes.failedPrecondition &&
+        reason == FirebaseErrorCodes.requiresRecentLogin) {
+      return const AppErrorModel(
+        code: FirebaseErrorCodes.requiresRecentLogin,
+        message: 'أكّد كلمة المرور الحالية ثم حاول مرة أخرى.',
+        type: AppErrorType.authentication,
+        isRetryable: true,
+      );
+    }
+
+    return switch (code) {
+      FirebaseErrorCodes.alreadyExists => handleAuth(
+        FirebaseErrorCodes.emailAlreadyInUse,
+      ),
+      FirebaseErrorCodes.invalidArgument => const AppErrorModel(
+        code: FirebaseErrorCodes.invalidEmail,
+        message: 'أدخل بريدًا إلكترونيًا صحيحًا.',
+        type: AppErrorType.validation,
+        isRetryable: false,
+      ),
+      FirebaseErrorCodes.notFound => handleAuth(
+        FirebaseErrorCodes.studentProfileMissing,
+      ),
+      FirebaseErrorCodes.invalidExamResultData => const AppErrorModel(
+        code: FirebaseErrorCodes.invalidExamResultData,
+        message: 'تعذّر عرض النتائج بسبب خطأ في بيانات إحدى النتائج.',
+        type: AppErrorType.unknown,
+        isRetryable: false,
+      ),
+      FirebaseErrorCodes.permissionDenied ||
+      FirebaseErrorCodes.unauthenticated ||
+      FirebaseErrorCodes.unavailable ||
+      FirebaseErrorCodes.deadlineExceeded => handleFirestore(code),
+      FirebaseErrorCodes.emailUpdatedSessionRefreshFailed =>
+        const AppErrorModel(
+          code: FirebaseErrorCodes.emailUpdatedSessionRefreshFailed,
+          message:
+              'تم تغيير البريد الإلكتروني، لكن تعذّر تجديد جلسة تسجيل الدخول. '
+              'عنوان الدخول الحالي هو البريد الجديد.',
+          type: AppErrorType.authentication,
+          isRetryable: false,
+        ),
+      _ => const AppErrorModel(
+        code: FirebaseErrorCodes.emailUpdateFailed,
+        message: 'تعذّر تحديث البريد الإلكتروني. حاول مرة أخرى.',
+        type: AppErrorType.server,
+        isRetryable: true,
+      ),
+    };
+  }
+
+  static AppErrorModel handleInvalidExamAttemptCache() {
+    return const AppErrorModel(
+      code: FirebaseErrorCodes.invalidExamAttemptCache,
+      message: 'المحاولة المحفوظة غير متوافقة مع جلسة الامتحان الحالية.',
+      type: AppErrorType.validation,
+      isRetryable: false,
+    );
+  }
+
+  static AppErrorModel handleCachedExamAttemptNotFound() {
+    return const AppErrorModel(
+      code: FirebaseErrorCodes.cachedExamAttemptNotFound,
+      message: 'لا توجد محاولة امتحان محفوظة.',
+      type: AppErrorType.notFound,
+      isRetryable: false,
+    );
+  }
 }

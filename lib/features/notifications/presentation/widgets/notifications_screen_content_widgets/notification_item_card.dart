@@ -1,32 +1,36 @@
 import 'package:bta3_physia/app/routes/app_images_routes.dart';
+import 'package:bta3_physia/core/helper/arabic_numbers_helper.dart';
 import 'package:bta3_physia/core/helper/spacer.dart';
 import 'package:bta3_physia/core/style/app_color.dart';
 import 'package:bta3_physia/core/style/textstyles.dart';
-import 'package:bta3_physia/features/notifications/data/models/notification_item_model.dart';
+import 'package:bta3_physia/features/notifications/domain/entities/app_notification_type.dart';
+import 'package:bta3_physia/features/notifications/domain/entities/notification_inbox_item_entity.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../helpers/notification_date_grouping.dart';
+
 class NotificationItemCard extends StatelessWidget {
   const NotificationItemCard({super.key, required this.item, this.onTap});
 
-  final NotificationItemModel item;
+  final NotificationInboxItemEntity item;
   final VoidCallback? onTap;
-
-  String _iconForType(NotificationType type) {
-    switch (type) {
-      case NotificationType.live:
-        return AppImage().blueLive;
-      case NotificationType.lesson:
-      case NotificationType.course:
-        return AppImage().blueBook;
-      case NotificationType.exam:
-        return AppImage().category;
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
+    final notification = item.notification;
+    final localizations = MaterialLocalizations.of(context);
+    final createdAt = item.createdAt.toLocal();
+
+    final date = localizations.formatCompactDate(createdAt);
+    final time = localizations.formatTimeOfDay(
+      TimeOfDay.fromDateTime(createdAt),
+    );
+    final dateTimeLabel = toArabicDigits('$date • $time');
+    final ageLabel = formatNotificationAge(createdAt);
+    final metadataStyle = AppTextStyle.font12TextSecondaryRegularTajawal();
+
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -41,10 +45,8 @@ class NotificationItemCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(16.r),
           ),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              // Unread indicator dot
-              if (!item.isRead) ...[
+              if (!item.isRead)
                 Container(
                   width: 8.w,
                   height: 8.h,
@@ -53,38 +55,50 @@ class NotificationItemCard extends StatelessWidget {
                     color: ColorPalette.accent,
                     shape: BoxShape.circle,
                   ),
-                ),
-              ] else ...[
+                )
+              else
                 horizontalSpace(16),
-              ],
-              // Content Texts
               Expanded(
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      item.title,
+                      notification.title,
                       style: AppTextStyle.font16TextLightBoldTajawal(),
                       textAlign: TextAlign.right,
                     ),
                     verticalSpace(4),
                     Text(
-                      item.body,
+                      notification.body,
                       style: AppTextStyle.font13TextMutedRegularTajawal(),
                       textAlign: TextAlign.right,
                     ),
                     verticalSpace(6),
-                    Text(
-                      item.time,
-                      style: AppTextStyle.font12TextSecondaryRegularTajawal(),
-                      textAlign: TextAlign.right,
+                    Row(
+                      textDirection: TextDirection.ltr,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            dateTimeLabel,
+                            textDirection: TextDirection.rtl,
+                            textAlign: TextAlign.left,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: metadataStyle,
+                          ),
+                        ),
+                        horizontalSpace(8),
+                        Text(
+                          ageLabel,
+                          textDirection: TextDirection.rtl,
+                          style: metadataStyle,
+                        ),
+                      ],
                     ),
                   ],
                 ),
               ),
               horizontalSpace(12),
-
-              // Icon container
               Container(
                 width: 48.w,
                 height: 48.h,
@@ -94,18 +108,32 @@ class NotificationItemCard extends StatelessWidget {
                       : ColorPalette.fieldFill,
                   borderRadius: BorderRadius.circular(12.r),
                 ),
-                child: Center(
-                  child: SvgPicture.asset(
-                    _iconForType(item.type),
-                    width: 24.r,
-                    height: 24.r,
-                  ),
-                ),
+                child: Center(child: _buildIcon(notification.type)),
               ),
             ],
           ),
         ),
       ),
     );
+  }
+
+  Widget _buildIcon(AppNotificationType type) {
+    final images = AppImage();
+    final path = switch (type) {
+      AppNotificationType.course => images.blueBook,
+      AppNotificationType.liveSession => images.blueLive,
+      AppNotificationType.exam => images.category,
+      AppNotificationType.unknown => null,
+    };
+
+    if (path == null) {
+      return Icon(
+        Icons.notifications_none_rounded,
+        size: 24.r,
+        color: ColorPalette.teal200,
+      );
+    }
+
+    return SvgPicture.asset(path, width: 24.r, height: 24.r);
   }
 }

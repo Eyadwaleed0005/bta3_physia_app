@@ -3,7 +3,6 @@ import 'package:bta3_physia/app/routes/screen_routes/route_names.dart';
 import 'package:bta3_physia/core/helper/spacer.dart';
 import 'package:bta3_physia/core/style/app_color.dart';
 import 'package:bta3_physia/core/style/textstyles.dart';
-import 'package:bta3_physia/features/notifications/presentation/cubit/notifications_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -11,9 +10,9 @@ import 'package:flutter_svg/flutter_svg.dart';
 class HomeHeader extends StatelessWidget {
   const HomeHeader({
     super.key,
-    this.userName = 'أحمد محمد',
+    required this.userName,
     this.subtitle = 'هل أنت مستعد لتعلّم الفيزياء؟',
-    this.unreadNotificationsCount = 2,
+    this.unreadNotificationsCount = 0,
     this.onNotificationTap,
   });
 
@@ -24,80 +23,70 @@ class HomeHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final badgeLabel = unreadNotificationsCount > 99
+        ? '99+'
+        : '$unreadNotificationsCount';
+
     return Row(
       children: [
-        GestureDetector(
-          onTap: () {
-            if (onNotificationTap != null) {
-              onNotificationTap!();
-            } else {
-              Navigator.of(context).pushNamed(
-                RouteNames.notificationsScreen,
-                arguments: NotificationsViewMode.list,
-              );
-            }
-          },
-
-          child: Container(
-            width: 44.w,
-            height: 44.h,
-            decoration: BoxDecoration(
-              color: ColorPalette.fieldFill,
-              borderRadius: BorderRadius.circular(16.r),
-            ),
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Center(
-                  child: Icon(
-                    Icons.notifications_none,
-                    size: 24.r,
-                    color: ColorPalette.cream50,
-                  ),
+        Badge(
+          isLabelVisible: unreadNotificationsCount > 0,
+          backgroundColor: ColorPalette.accent,
+          largeSize: 18.r,
+          padding: EdgeInsets.symmetric(horizontal: 4.w),
+          alignment: Alignment.topRight,
+          offset: Offset(3.w, -2.h),
+          label: Text(
+            badgeLabel,
+            textDirection: TextDirection.ltr,
+            style: AppTextStyle.font11TextPrimaryBoldTajawal(),
+          ),
+          child: Material(
+            color: ColorPalette.fieldFill,
+            borderRadius: BorderRadius.circular(16.r),
+            child: SizedBox(
+              width: 44.w,
+              height: 44.h,
+              child: IconButton(
+                tooltip: unreadNotificationsCount > 0
+                    ? 'الإشعارات، $unreadNotificationsCount غير مقروءة'
+                    : 'الإشعارات',
+                onPressed:
+                    onNotificationTap ??
+                    () =>
+                        Navigator.of(context)
+                            .pushNamed(RouteNames.notificationsScreen),
+                icon: Icon(
+                  Icons.notifications_none_rounded,
+                  size: 24.r,
+                  color: ColorPalette.cream50,
                 ),
-                if (unreadNotificationsCount > 2)
-                  Positioned(
-                    right: 3.w,
-                    top: 2.h,
-                    child: Container(
-                      width: 18.w,
-                      height: 18.h,
-                      decoration: const BoxDecoration(
-                        color: ColorPalette.accent,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Center(
-                        child: Text(
-                          '$unreadNotificationsCount',
-                          style: AppTextStyle.font11TextPrimaryBoldTajawal(),
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
+              ),
             ),
           ),
         ),
-
-        const Spacer(),
-
-        // User Info
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              userName,
-              style: AppTextStyle.font22TextLightBoldTajawal(),
-              overflow: TextOverflow.ellipsis,
-            ),
-            Text(subtitle, style: AppTextStyle.font14TextMutedRegularTajawal()),
-          ],
-        ),
-
         horizontalSpace(12),
-
-        // Logo
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                userName,
+                style: AppTextStyle.font22TextLightBoldTajawal(),
+                textAlign: TextAlign.end,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              Text(
+                subtitle,
+                style: AppTextStyle.font14TextMutedRegularTajawal(),
+                textAlign: TextAlign.end,
+              ),
+            ],
+          ),
+        ),
+        horizontalSpace(12),
         SvgPicture.asset(
           AppImage().wordMark,
           fit: BoxFit.contain,

@@ -26,6 +26,9 @@ class CustomOperationResultDialog extends StatefulWidget {
     this.password,
     this.successIcon = Icons.check_circle_outline_rounded,
     this.failureIcon = Icons.error_outline_rounded,
+    this.content,
+    this.isActionLoading = false,
+    this.loadingText,
   });
 
   final CustomOperationResultType type;
@@ -39,6 +42,9 @@ class CustomOperationResultDialog extends StatefulWidget {
   final VoidCallback? onSecondaryActionPressed;
   final IconData successIcon;
   final IconData failureIcon;
+  final Widget? content;
+  final bool isActionLoading;
+  final String? loadingText;
 
   @override
   State<CustomOperationResultDialog> createState() =>
@@ -51,13 +57,9 @@ class _CustomOperationResultDialogState
   late final TextEditingController _passwordController;
 
   bool get isSuccess => widget.type == CustomOperationResultType.success;
-
   bool get hasEmail => isSuccess && _emailController.text.isNotEmpty;
-
   bool get hasPassword => isSuccess && _passwordController.text.isNotEmpty;
-
   bool get hasCredentials => hasEmail || hasPassword;
-
   bool get hasSecondaryAction =>
       widget.secondaryActionText?.trim().isNotEmpty ?? false;
 
@@ -66,6 +68,13 @@ class _CustomOperationResultDialogState
     super.initState();
     _emailController = TextEditingController(text: widget.email?.trim() ?? '');
     _passwordController = TextEditingController(text: widget.password ?? '');
+  }
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
   }
 
   Future<void> _copyEmail() async {
@@ -112,7 +121,6 @@ class _CustomOperationResultDialogState
   }) async {
     await Clipboard.setData(ClipboardData(text: text));
     if (!mounted) return;
-
     showAppToast(context, message: message, icon: icon);
   }
 
@@ -122,7 +130,6 @@ class _CustomOperationResultDialogState
       action();
       return;
     }
-
     Navigator.of(context).pop();
   }
 
@@ -132,15 +139,7 @@ class _CustomOperationResultDialogState
       action();
       return;
     }
-
     Navigator.of(context).pop();
-  }
-
-  @override
-  void dispose() {
-    _emailController.dispose();
-    _passwordController.dispose();
-    super.dispose();
   }
 
   @override
@@ -149,6 +148,10 @@ class _CustomOperationResultDialogState
         ? ColorPalette.success
         : ColorPalette.crimsonHover;
     final icon = isSuccess ? widget.successIcon : widget.failureIcon;
+    final content = widget.content;
+    final secondaryAction = widget.isActionLoading
+        ? null
+        : _handleSecondaryAction;
 
     return AppAnimations.operationDialogEntrance(
       child: Dialog(
@@ -223,6 +226,10 @@ class _CustomOperationResultDialogState
                           height: 1.5,
                         ),
                 ),
+                if (content != null) ...[
+                  verticalSpace(16),
+                  SizedBox(width: double.infinity, child: content),
+                ],
                 if (hasCredentials) ...[
                   verticalSpace(24),
                   if (hasEmail)
@@ -268,6 +275,8 @@ class _CustomOperationResultDialogState
                 CustomButton(
                   text: widget.actionText,
                   onPressed: _handlePrimaryAction,
+                  isLoading: widget.isActionLoading,
+                  titleForRefreash: widget.loadingText ?? widget.actionText,
                   height: isSuccess ? null : 48.h,
                   borderRadius: isSuccess ? null : 14,
                   background: isSuccess ? null : ColorPalette.accent,
@@ -281,11 +290,11 @@ class _CustomOperationResultDialogState
                   if (isSuccess)
                     CustomSecondaryButton(
                       text: widget.secondaryActionText!,
-                      onPressed: _handleSecondaryAction,
+                      onPressed: secondaryAction,
                     )
                   else
                     TextButton(
-                      onPressed: _handleSecondaryAction,
+                      onPressed: secondaryAction,
                       style: TextButton.styleFrom(
                         foregroundColor: ColorPalette.textMuted,
                       ),

@@ -11,8 +11,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class ResultsBodyForMode extends StatelessWidget {
-  final ResultsState state;
   const ResultsBodyForMode({super.key, required this.state});
+
+  final ResultsState state;
 
   @override
   Widget build(BuildContext context) {
@@ -24,22 +25,26 @@ class ResultsBodyForMode extends StatelessWidget {
 
       case ResultsViewMode.empty:
         return _buildWithCaption(
-          child: ResultsEmptyState(onRefreshPressed: () => cubit.refresh()),
+          child: ResultsEmptyState(onRefreshPressed: cubit.refresh),
         );
 
       case ResultsViewMode.available:
         return _buildWithCaption(
           child: ResultsAvailableState(
             results: state.items,
-            onResultTap: (result) =>
-                Navigator.of(context)
-                    .pushNamed(RouteNames.examResultScreen, arguments: result),
+            onResultTap: (result) {
+              Navigator.of(context)
+                  .pushNamed(RouteNames.examResultScreen, arguments: result);
+            },
           ),
         );
 
       case ResultsViewMode.failure:
         return _buildWithCaption(
-          child: ResultsFailureState(onRetryPressed: () => cubit.retry()),
+          child: ResultsFailureState(
+            message: state.error?.message,
+            onRetryPressed: cubit.retry,
+          ),
         );
     }
   }

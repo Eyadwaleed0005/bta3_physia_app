@@ -6,8 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class SolveTimerStrip extends StatelessWidget {
-  final Stream<Duration> remainingStream;
-  const SolveTimerStrip({super.key, required this.remainingStream});
+  final Duration remainingDuration;
+  const SolveTimerStrip({super.key, required this.remainingDuration});
 
   @override
   Widget build(BuildContext context) {
@@ -25,13 +25,9 @@ class SolveTimerStrip extends StatelessWidget {
               color: ColorPalette.fieldFill,
               borderRadius: BorderRadius.circular(16.r),
             ),
-            child: StreamBuilder<Duration>(
-              stream: remainingStream,
-              initialData: Duration.zero,
-              builder: (context, snapshot) => Text(
-                formatRemainingTime(snapshot.data ?? Duration.zero),
-                style: AppTextStyle.font20TextHighlightBoldTajawal(),
-              ),
+            child: Text(
+              formatRemainingTime(remainingDuration),
+              style: AppTextStyle.font20TextHighlightBoldTajawal(),
             ),
           ),
           horizontalSpace(12),
@@ -45,7 +41,7 @@ class SolveTimerStrip extends StatelessWidget {
                   style: AppTextStyle.font13TextLightBoldTajawal(),
                 ),
                 Text(
-                  'تُحفظ إجاباتك على هذا جهاز',
+                  'تُحفظ إجاباتك على هذا الجهاز',
                   textAlign: TextAlign.end,
                   style: AppTextStyle.font11TextMutedRegularTajawal(),
                 ),

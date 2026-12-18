@@ -12,32 +12,34 @@ class ResultsScreenContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ResultsCubit, ResultsState>(
-      builder: (context, state) {
-        return Padding(
-          padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 12.h),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              CustomAppBar(
-                title: state.title,
-                subTitle: state.subTitle,
-                showContentOnly: false,
-              ),
-              verticalSpace(16),
-              Expanded(
-                child: SingleChildScrollView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  child: Padding(
-                    padding: EdgeInsets.only(bottom: 12.h),
-                    child: ResultsBodyForMode(state: state),
-                  ),
-                ),
-              ),
-            ],
+    final cubit = context.read<ResultsCubit>();
+
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 12.h),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          CustomAppBar(
+            title: 'نتائجي',
+            subTitle: 'درجات الامتحانات',
+            showContentOnly: false,
+            icon: Icons.refresh,
+            iconTap: cubit.refresh,
           ),
-        );
-      },
+          verticalSpace(16),
+          Expanded(
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: EdgeInsets.only(bottom: 12.h),
+              child: BlocBuilder<ResultsCubit, ResultsState>(
+                builder: (context, state) {
+                  return ResultsBodyForMode(state: state);
+                },
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

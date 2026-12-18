@@ -1,33 +1,41 @@
+import 'package:bta3_physia/core/helper/arabic_numbers_helper.dart';
 import 'package:bta3_physia/core/helper/spacer.dart';
 import 'package:bta3_physia/core/style/app_color.dart';
 import 'package:bta3_physia/core/style/textstyles.dart';
-import 'package:bta3_physia/features/results/presentation/cubit/results_state.dart';
+import 'package:bta3_physia/features/results/domain/entities/student_exam_result_entity.dart';
 import 'package:bta3_physia/features/results/presentation/widgets/exam_result_screen_content_widgets/exam_result_score_summary.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class ExamResultDetails extends StatelessWidget {
-  final ResultsState state;
-  final VoidCallback onReturnPressed;
-
   const ExamResultDetails({
     super.key,
-    required this.state,
+    required this.result,
     required this.onReturnPressed,
   });
 
+  final StudentExamResultEntity result;
+  final VoidCallback onReturnPressed;
+
   @override
   Widget build(BuildContext context) {
+    final score = _formatScore(result.studentObtainedScore);
+    final totalScore = _formatScore(result.examTotalScore);
+    final submittedDate = toArabicDigits(
+      MaterialLocalizations.of(context)
+          .formatCompactDate(result.examSubmittedAt.toLocal()),
+    );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          state.examTitle,
-          textAlign: TextAlign.end,
+          result.examName,
+          textAlign: TextAlign.right,
           style: AppTextStyle.font18TextLightBoldTajawal(),
         ),
         verticalSpace(24),
-        ExamResultScoreSummary(scoreLabel: state.scoreLabel),
+        ExamResultScoreSummary(scoreLabel: '$score من $totalScore'),
         verticalSpace(24),
         Text(
           'اكتملت محاولتك',
@@ -36,7 +44,7 @@ class ExamResultDetails extends StatelessWidget {
         ),
         verticalSpace(8),
         Text(
-          'تم استلام إجاباتك وتصحيحها. لا توجد إعادة للمحاولة في هذا الامتحان.',
+          'تاريخ التسليم $submittedDate',
           textAlign: TextAlign.center,
           style: AppTextStyle.font14TextMutedRegularTajawal(),
         ),
@@ -60,5 +68,11 @@ class ExamResultDetails extends StatelessWidget {
         ),
       ],
     );
+  }
+
+  String _formatScore(double value) {
+    final num score = value == value.truncateToDouble() ? value.toInt() : value;
+
+    return toArabicNumbers(score).replaceAll('.', '٫');
   }
 }

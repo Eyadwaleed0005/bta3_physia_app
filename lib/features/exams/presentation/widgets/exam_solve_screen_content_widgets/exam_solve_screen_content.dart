@@ -1,37 +1,52 @@
 import 'package:bta3_physia/app/routes/screen_routes/route_names.dart';
 import 'package:bta3_physia/core/helper/spacer.dart';
 import 'package:bta3_physia/core/widgets/custom_app_bar.dart';
-import 'package:bta3_physia/features/exams/presentation/cubit/exam_solve_cubit.dart';
-import 'package:bta3_physia/features/exams/presentation/cubit/exam_solve_state.dart';
-import 'package:bta3_physia/features/exams/presentation/widgets/exam_solve_screen_content_widgets/exam_solve_body_for_mode.dart';
+import 'package:bta3_physia/features/exams/presentation/cubit/start_exam_screen_cubit.dart';
+import 'package:bta3_physia/features/results/domain/entities/student_exam_result_entity.dart'
+    as results;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
+import 'exam_solve_body_for_mode.dart';
 
 class ExamSolveScreenContent extends StatelessWidget {
   const ExamSolveScreenContent({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<ExamSolveCubit, ExamSolveState>(
+    return BlocConsumer<StartExamScreenCubit, StartExamScreenState>(
       listenWhen: (previous, current) =>
-          current.viewMode == ExamSolveViewMode.finished &&
-          previous.viewMode != ExamSolveViewMode.finished,
+          current is StartExamScreenResultReady &&
+          previous is! StartExamScreenResultReady,
       listener: (context, state) {
-        final result = state.result;
-        if (result == null) return;
+        if (state is! StartExamScreenResultReady) return;
 
-        Navigator.of(
-          context,
-        ).pushReplacementNamed(RouteNames.examResultScreen, arguments: result);
+        final result = state.result;
+
+        Navigator.of(context).pushReplacementNamed<void, void>(
+          RouteNames.examResultScreen,
+          arguments: results.StudentExamResultEntity(
+            resultId: result.resultId,
+            examId: result.examId,
+            examName: result.examName,
+            studentObtainedScore: result.score.toDouble(),
+            examTotalScore: result.totalScore.toDouble(),
+            examSubmittedAt: result.submittedAt,
+          ),
+        );
       },
       builder: (context, state) {
+        final subTitle = state is StartExamScreenDataState
+            ? state.session.exam.examName
+            : 'الامتحانات';
+
         return Padding(
           padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 12.h),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              CustomAppBar(title: state.title, subTitle: state.subTitle),
+              CustomAppBar(title: 'حل الامتحان', subTitle: subTitle),
               verticalSpace(16),
               Expanded(child: ExamSolveBodyForMode(state: state)),
             ],

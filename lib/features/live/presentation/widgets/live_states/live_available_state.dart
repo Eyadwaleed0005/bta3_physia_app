@@ -12,17 +12,23 @@ class LiveAvailableState extends StatelessWidget {
     super.key,
     required this.liveTitle,
     required this.teacher,
-
+    this.platformType,
     this.onJoinPressed,
   });
 
   final String liveTitle;
   final String teacher;
-
+  final String? platformType;
   final VoidCallback? onJoinPressed;
 
   @override
   Widget build(BuildContext context) {
+    final platformName = switch (platformType?.trim().toLowerCase()) {
+      'googlemeet' => 'Google Meet',
+      'zoom' => 'Zoom',
+      _ => null,
+    };
+
     return Container(
       decoration: BoxDecoration(
         color: ColorPalette.panelGlass,
@@ -42,10 +48,10 @@ class LiveAvailableState extends StatelessWidget {
             child: Column(
               children: [
                 SvgPicture.asset(
+                  AppImage().live,
                   height: 48.h,
                   width: 48.w,
-                  AppImage().live,
-                  colorFilter: ColorFilter.mode(
+                  colorFilter: const ColorFilter.mode(
                     ColorPalette.accent,
                     BlendMode.srcIn,
                   ),
@@ -68,7 +74,6 @@ class LiveAvailableState extends StatelessWidget {
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.end,
-
               children: [
                 Text(
                   liveTitle,
@@ -82,30 +87,32 @@ class LiveAvailableState extends StatelessWidget {
                   style: AppTextStyle.font14TextMutedRegularTajawal(),
                 ),
                 verticalSpace(10),
-                // Platform chip
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    Text(
-                      'عبر Zoom',
-                      style: AppTextStyle.font13TextSecondaryBoldTajawal(),
-                    ),
-                    horizontalSpace(6),
-                    Icon(
-                      Icons.open_in_new_rounded,
-                      color: ColorPalette.wine200,
-                      size: 20.r,
-                    ),
-                  ],
-                ),
-                verticalSpace(14),
+                if (platformName != null) ...[
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      Text(
+                        'عبر $platformName',
+                        style: AppTextStyle.font13TextSecondaryBoldTajawal(),
+                      ),
+                      horizontalSpace(6),
+                      Icon(
+                        Icons.open_in_new_rounded,
+                        color: ColorPalette.wine200,
+                        size: 20.r,
+                      ),
+                    ],
+                  ),
+                  verticalSpace(14),
+                ],
                 Text(
-                  'سيفتح البث في تطبيق Zoom خارج هذا التطبيق.',
+                  platformName == null
+                      ? 'سيفتح رابط البث خارج التطبيق.'
+                      : 'سيفتح رابط البث عبر $platformName.',
                   textAlign: TextAlign.right,
                   style: AppTextStyle.font13TextMutedRegularTajawal(),
                 ),
                 verticalSpace(20),
-                // Join button
                 CustomButton(
                   onPressed: onJoinPressed,
                   height: 48.h,
@@ -118,8 +125,6 @@ class LiveAvailableState extends StatelessWidget {
               ],
             ),
           ),
-
-          // Session info
         ],
       ),
     );

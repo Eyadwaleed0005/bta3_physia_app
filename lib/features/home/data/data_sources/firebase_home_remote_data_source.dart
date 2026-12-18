@@ -71,7 +71,9 @@ class FirebaseHomeRemoteDataSource implements HomeRemoteDataSource {
     }
 
     final liveSession = gradeId == null ? null : await _getLiveSession(gradeId);
-    final latestCourse = await _getLatestCourse();
+    final latestCourse = gradeId == null
+        ? null
+        : await _getLatestCourse(gradeId);
 
     return HomeModel(
       studentName: studentName,
@@ -123,9 +125,7 @@ class FirebaseHomeRemoteDataSource implements HomeRemoteDataSource {
         .limit(1)
         .get();
 
-    if (snapshot.docs.isEmpty) {
-      return null;
-    }
+    if (snapshot.docs.isEmpty) return null;
 
     final liveSession = snapshot.docs.first.data();
     final link = _nonEmptyString(
@@ -145,27 +145,32 @@ class FirebaseHomeRemoteDataSource implements HomeRemoteDataSource {
     );
   }
 
-  Future<HomeCoursePreviewModel?> _getLatestCourse() async {
+  Future<HomeCoursePreviewModel?> _getLatestCourse(String gradeId) async {
     final snapshot = await _firestore
         .collection(FirestoreCollections.courses)
+        .where(FirestoreFields.courseGrade, isEqualTo: gradeId)
         .where(FirestoreFields.isPublished, isEqualTo: true)
+        .where(FirestoreFields.isDeleting, isEqualTo: false)
         .orderBy(FirestoreFields.createdAt, descending: true)
         .limit(1)
         .get();
 
-    if (snapshot.docs.isEmpty) {
-      return null;
-    }
+    if (snapshot.docs.isEmpty) return null;
 
     final document = snapshot.docs.first;
     final course = document.data();
 
+    final title = _nonEmptyString(course[FirestoreFields.name]);
+    final isFree = course[FirestoreFields.courseIsFree];
+
+    if (title == null || isFree is! bool) return null;
+
     return HomeCoursePreviewModel(
       id: document.id,
-      title: course[FirestoreFields.title] as String,
-      description: course[FirestoreFields.description] as String,
-      isFree: course[FirestoreFields.isFree] as bool,
-      coverPath: course[FirestoreFields.coverPath] as String?,
+      title: title,
+      description: _nonEmptyString(course[FirestoreFields.description]) ?? '',
+      isFree: isFree,
+      coverPath: _nonEmptyString(course[FirestoreFields.courseImageUrl]),
     );
   }
 }

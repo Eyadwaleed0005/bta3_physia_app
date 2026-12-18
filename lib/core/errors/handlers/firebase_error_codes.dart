@@ -43,7 +43,22 @@ abstract final class FirebaseErrorCodes {
   static const String studentProfileMissingAppCode = 'student_profile_missing';
   static const String authUserMissing = 'auth_user_missing';
   static const String unexpectedAuthError = 'unexpected_auth_error';
+  static const String internal = 'internal';
+  static const String requiresRecentLogin = 'requires-recent-login';
+  static const String functionDetailsReasonKey = 'reason';
+  static const String accountDeletionFailed = 'account-deletion-failed';
+  static const String alreadyExists = 'already-exists';
+  static const String invalidArgument = 'invalid-argument';
+  static const String notFound = 'not-found';
+  static const String profileSyncFailed = 'profile-sync-failed';
+  static const String emailUpdateFailed = 'email-update-failed';
+  static const String emailUpdatedSessionRefreshFailed =
+      'email-updated-session-refresh-failed';
 
   static const String studentProfileCreationFailed =
       'student_profile_creation_failed';
+
+  static const String invalidExamResultData = 'invalid-exam-result-data';
+  static const String invalidExamAttemptCache = 'invalid_exam_attempt_cache';
+  static const String cachedExamAttemptNotFound = 'cached_exam_attempt_not_found';
 }
