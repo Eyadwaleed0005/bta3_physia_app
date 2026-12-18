@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:bta3_physia/core/helper/spacer.dart';
+import 'package:bta3_physia/core/style/app_color.dart';
+import 'package:bta3_physia/core/style/textstyles.dart';
 import 'package:bta3_physia/features/notifications/presentation/cubit/notifications_cubit.dart';
 import 'package:bta3_physia/features/notifications/presentation/cubit/notifications_state.dart';
-import 'package:bta3_physia/features/notifications/presentation/widgets/notifications_screen_content_widgets/notification_item_card.dart';
 import 'package:bta3_physia/features/notifications/presentation/widgets/notification_states/notifications_empty_state.dart';
 import 'package:bta3_physia/features/notifications/presentation/widgets/notification_states/notifications_failure_state.dart';
 import 'package:bta3_physia/features/notifications/presentation/widgets/notification_states/notifications_loading_state.dart';
@@ -11,96 +14,110 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../helpers/notification_date_grouping.dart';
+import 'notification_item_card.dart';
+
 class NotificationBodyForMode extends StatelessWidget {
-  final NotificationsState state;
   const NotificationBodyForMode({super.key, required this.state});
+
+  final NotificationsState state;
 
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<NotificationsCubit>();
 
-    switch (state.viewMode) {
-      case NotificationsViewMode.loading:
-        return Padding(
-          padding: EdgeInsets.only(top: 24.h),
-          child: const NotificationsLoadingState(),
-        );
+    return switch (state.viewMode) {
+      NotificationsViewMode.loading => _withTopPadding(
+        const NotificationsLoadingState(),
+      ),
+      NotificationsViewMode.empty => _withTopPadding(
+        NotificationsEmptyState(onRefreshPressed: cubit.refresh),
+      ),
+      NotificationsViewMode.permission => _withTopPadding(
+        NotificationsPermissionState(
+          onAllowPressed: () async {
+            await cubit.initialize();
+            if (context.mounted) await cubit.refresh();
+          },
+          onNotNowPressed: () => Navigator.of(context).maybePop(),
+        ),
+      ),
+      NotificationsViewMode.failure => _withTopPadding(
+        NotificationsFailureState(
+          subtitle:
+              state.error?.message ?? 'تعذّر تحميل الإشعارات. حاول مرة تانية.',
+          onRetryPressed: cubit.refresh,
+          onReturnHomePressed: () => Navigator.of(context).maybePop(),
+        ),
+      ),
+      NotificationsViewMode.unavailable => _withTopPadding(
+        NotificationsUnavailableState(onReturnPressed: cubit.refresh),
+      ),
+      NotificationsViewMode.list => _buildList(cubit),
+    };
+  }
 
-      case NotificationsViewMode.empty:
-        return Padding(
-          padding: EdgeInsets.only(top: 24.h),
-          child: NotificationsEmptyState(
-            onRefreshPressed: () => cubit.refresh(),
+  Widget _buildList(NotificationsCubit cubit) {
+    final groups = groupNotificationsByDate(state.filteredItems);
+    final unreadOnly = state.filter == NotificationFilter.unreadOnly;
+    final actionError = state.actionError;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (actionError != null) ...[
+          Text(
+            actionError.message,
+            textAlign: TextAlign.center,
+            style: AppTextStyle.font14TextMutedRegularTajawal().copyWith(
+              color: ColorPalette.wine200,
+            ),
           ),
-        );
-
-      case NotificationsViewMode.permission:
-        return Padding(
-          padding: EdgeInsets.only(top: 24.h),
-          child: NotificationsPermissionState(
-            onAllowPressed: () {
-              cubit.setViewMode(NotificationsViewMode.list);
-            },
-            onNotNowPressed: () {
-              Navigator.pop(context);
-            },
-          ),
-        );
-
-      case NotificationsViewMode.failure:
-        return Padding(
-          padding: EdgeInsets.only(top: 24.h),
-          child: NotificationsFailureState(
-            onRetryPressed: () => cubit.refresh(),
-            onReturnHomePressed: () => Navigator.pop(context),
-          ),
-        );
-
-      case NotificationsViewMode.unavailable:
-        return Padding(
-          padding: EdgeInsets.only(top: 24.h),
-          child: NotificationsUnavailableState(
-            onReturnPressed: () {
-              cubit.setViewMode(NotificationsViewMode.list);
-            },
-          ),
-        );
-
-      case NotificationsViewMode.list:
-        final items = state.filteredItems;
-        if (items.isEmpty) {
-          return Padding(
-            padding: EdgeInsets.only(top: 24.h),
-            child: NotificationsEmptyState(
-              title: state.filter == NotificationFilter.unreadOnly
+          verticalSpace(12),
+        ],
+        if (groups.isEmpty)
+          _withTopPadding(
+            NotificationsEmptyState(
+              title: unreadOnly
                   ? 'لا توجد إشعارات غير مقروءة'
                   : 'لا توجد إشعارات حاليًا',
-              subtitle: state.filter == NotificationFilter.unreadOnly
-                  ? 'لقد اطّلعت على جميع الإشعارات المتاحة لصفّك.'
-                  : 'سيظهر هنا كل جديد لصفّك من كورسات ودروس وامتحانات وبث مباشر.',
-              onRefreshPressed: () => cubit.refresh(),
+              subtitle: unreadOnly
+                  ? 'أنت مطّلع على كل الإشعارات.'
+                  : 'أي إشعار جديد هيظهر هنا.',
+              onRefreshPressed: cubit.refresh,
             ),
-          );
-        }
+          ),
+        for (final section in groups.entries) ...[
+          Text(
+            section.key.title,
+            textAlign: TextAlign.right,
+            style: AppTextStyle.font16TextLightBoldTajawal(),
+          ),
+          verticalSpace(10),
+          for (final item in section.value)
+            Padding(
+              padding: EdgeInsets.only(bottom: 12.h),
+              child: NotificationItemCard(
+                item: item,
+                onTap: () {
+                  if (!item.isRead) {
+                    unawaited(cubit.markItemAsRead(item.notification.eventId));
+                  }
 
-        return ListView.separated(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: items.length,
-          separatorBuilder: (context, index) => verticalSpace(12),
-          itemBuilder: (context, index) {
-            final item = items[index];
-            return NotificationItemCard(
-              item: item,
-              onTap: () {
-                cubit.markItemAsRead(item.id);
-                /* if (item.type == NotificationType.live) {
-                  // If live ended or unavailable test
-                } */
-              },
-            );
-          },
-        );
-    }
+                  cubit.openNotification(item.notification);
+                },
+              ),
+            ),
+          verticalSpace(4),
+        ],
+      ],
+    );
+  }
+
+  Widget _withTopPadding(Widget child) {
+    return Padding(
+      padding: EdgeInsets.only(top: 24.h),
+      child: child,
+    );
   }
 }

@@ -8,9 +8,14 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 
 class ResultsFailureState extends StatelessWidget {
-  final VoidCallback onRetryPressed;
+  const ResultsFailureState({
+    super.key,
+    this.message,
+    required this.onRetryPressed,
+  });
 
-  const ResultsFailureState({super.key, required this.onRetryPressed});
+  final String? message;
+  final VoidCallback onRetryPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +40,7 @@ class ResultsFailureState extends StatelessWidget {
               ),
               verticalSpace(8),
               Text(
-                'تحقق من اتصالك ثم أعد المحاولة. نتائجك المحفوظة لن تُفقد.',
+                message ?? 'حدث خطأ أثناء تحميل النتائج. حاول مرة أخرى.',
                 textAlign: TextAlign.end,
                 style: AppTextStyle.font14TextMutedRegularTajawal(),
               ),

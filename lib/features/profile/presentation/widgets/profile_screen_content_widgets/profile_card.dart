@@ -1,22 +1,23 @@
 import 'package:bta3_physia/core/helper/spacer.dart';
 import 'package:bta3_physia/core/style/app_color.dart';
 import 'package:bta3_physia/core/style/textstyles.dart';
-import 'package:bta3_physia/features/profile/data/models/profile_account_model.dart';
-import 'package:bta3_physia/features/profile/presentation/widgets/profile_screen_content_widgets/profile_avatar.dart';
+import 'package:bta3_physia/features/profile/domain/entities/profile_account_entity.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-class ProfileCard extends StatelessWidget {
-  final ProfileAccountModel account;
-  final VoidCallback? onAvatarTap;
-  final VoidCallback? onChangePhotoTap;
+import 'profile_avatar.dart';
 
-  const new({
+class ProfileCard extends StatelessWidget {
+  const ProfileCard({
     super.key,
     required this.account,
     required this.onAvatarTap,
     required this.onChangePhotoTap,
   });
+
+  final ProfileAccountEntity account;
+  final VoidCallback? onAvatarTap;
+  final VoidCallback? onChangePhotoTap;
 
   @override
   Widget build(BuildContext context) {
@@ -60,7 +61,6 @@ class ProfileCard extends StatelessWidget {
             size: 80,
             avatarIndex: account.avatarIndex,
             onTap: onAvatarTap,
-            showSwapButton: true,
           ),
         ],
       ),

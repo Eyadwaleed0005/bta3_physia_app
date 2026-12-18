@@ -1,8 +1,9 @@
 import 'package:bta3_physia/app/routes/app_images_routes.dart';
-import 'package:bta3_physia/core/style/app_color.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+
+// import 'package:bta3_physia/core/style/app_color.dart';
 
 class ProfileAvatar extends StatelessWidget {
   const ProfileAvatar({
@@ -22,6 +23,7 @@ class ProfileAvatar extends StatelessWidget {
 
   static String assetFor(int index) {
     final AppImage images = AppImage();
+
     switch (index) {
       case 1:
         return images.avatar2;
@@ -52,16 +54,16 @@ class ProfileAvatar extends StatelessWidget {
             ),
           ),
 
-          if (showSwapButton)
-            Positioned(
-              bottom: -3,
-              left: 0,
-              child: Icon(
-                Icons.swap_horizontal_circle_rounded,
-                size: 30.r,
-                color: ColorPalette.accent,
-              ),
-            ),
+          // if (showSwapButton)
+          //   Positioned(
+          //     bottom: -3,
+          //     left: 0,
+          //     child: Icon(
+          //       Icons.swap_horizontal_circle_rounded,
+          //       size: 30.r,
+          //       color: ColorPalette.accent,
+          //     ),
+          //   ),
         ],
       ),
     );

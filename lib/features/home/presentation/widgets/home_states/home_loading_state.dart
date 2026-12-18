@@ -5,88 +5,136 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shimmer/shimmer.dart';
 
 class HomeLoadingState extends StatelessWidget {
-  const HomeLoadingState({super.key});
+  const HomeLoadingState.courseCard({super.key})
+    : _child = const _HomeCourseCardSkeleton(),
+      _showLiveCardFrame = false;
+
+  const HomeLoadingState.liveCard({super.key})
+    : _child = const _HomeLiveCardSkeleton(),
+      _showLiveCardFrame = true;
+
+  final Widget _child;
+  final bool _showLiveCardFrame;
 
   @override
   Widget build(BuildContext context) {
-    final baseColor = ColorPalette.fieldFill;
-    final highlightColor = ColorPalette.teal400;
+    final shimmer = Shimmer.fromColors(
+      baseColor: ColorPalette.fieldBorder,
+      highlightColor: ColorPalette.teal400,
+      child: _child,
+    );
 
-    return Shimmer.fromColors(
-      baseColor: baseColor,
-      highlightColor: highlightColor,
+    if (!_showLiveCardFrame) return shimmer;
+
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: ColorPalette.fieldFill,
+        borderRadius: BorderRadius.circular(16.r),
+        border: Border.all(color: ColorPalette.fieldBorder),
+      ),
+      child: shimmer,
+    );
+  }
+}
+
+class HomeSkeletonBox extends StatelessWidget {
+  const HomeSkeletonBox({
+    super.key,
+    required this.height,
+    this.width,
+    this.radius = 8,
+  });
+
+  final double height;
+  final double? width;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        color: ColorPalette.fieldBorder,
+        borderRadius: BorderRadius.circular(radius.r),
+      ),
+    );
+  }
+}
+
+class _HomeLiveCardSkeleton extends StatelessWidget {
+  const _HomeLiveCardSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.all(14.w),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(
-            height: 92.h,
-            decoration: BoxDecoration(
-              color: baseColor,
-              borderRadius: BorderRadius.circular(16.r),
-            ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              HomeSkeletonBox(width: 20.r, height: 20.r),
+              HomeSkeletonBox(width: 92.w, height: 14.h),
+            ],
           ),
-
-          verticalSpace(16),
-
+          verticalSpace(14),
           Row(
             children: [
               Expanded(
-                child: Container(
-                  height: 78.h,
-                  decoration: BoxDecoration(
-                    color: baseColor,
-                    borderRadius: BorderRadius.circular(16.r),
-                  ),
-                ),
+                flex: 5,
+                child: HomeSkeletonBox(height: 44.h, radius: 12),
               ),
-              horizontalSpace(12),
+              horizontalSpace(10),
               Expanded(
-                child: Container(
-                  height: 78.h,
-                  decoration: BoxDecoration(
-                    color: baseColor,
-                    borderRadius: BorderRadius.circular(16.r),
-                  ),
-                ),
-              ),
-              horizontalSpace(12),
-              Expanded(
-                child: Container(
-                  height: 78.h,
-                  decoration: BoxDecoration(
-                    color: baseColor,
-                    borderRadius: BorderRadius.circular(16.r),
-                  ),
+                flex: 6,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    HomeSkeletonBox(width: 138.w, height: 17.h),
+                    verticalSpace(8),
+                    HomeSkeletonBox(width: 96.w, height: 12.h),
+                  ],
                 ),
               ),
             ],
           ),
-
-          verticalSpace(20),
-
-          Align(
-            alignment: Alignment.centerRight,
-            child: Container(
-              width: 140.w,
-              height: 22.h,
-              decoration: BoxDecoration(
-                color: baseColor,
-                borderRadius: BorderRadius.circular(6.r),
-              ),
-            ),
-          ),
-
-          verticalSpace(14),
-
-          Container(
-            height: 230.h,
-            decoration: BoxDecoration(
-              color: baseColor,
-              borderRadius: BorderRadius.circular(16.r),
-            ),
-          ),
         ],
       ),
+    );
+  }
+}
+
+class _HomeCourseCardSkeleton extends StatelessWidget {
+  const _HomeCourseCardSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        HomeSkeletonBox(height: 160.h, radius: 16),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              HomeSkeletonBox(width: 132.w, height: 19.h),
+              verticalSpace(8),
+              HomeSkeletonBox(width: 184.w, height: 13.h),
+              verticalSpace(12),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  HomeSkeletonBox(width: 70.w, height: 16.h),
+                  HomeSkeletonBox(width: 54.w, height: 24.h, radius: 20),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

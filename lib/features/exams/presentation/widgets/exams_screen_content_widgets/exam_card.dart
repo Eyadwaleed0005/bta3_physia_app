@@ -4,21 +4,34 @@ import 'package:bta3_physia/core/helper/spacer.dart';
 import 'package:bta3_physia/core/style/app_color.dart';
 import 'package:bta3_physia/core/style/textstyles.dart';
 import 'package:bta3_physia/core/widgets/custom_button.dart';
-import 'package:bta3_physia/features/exams/data/models/exams_model.dart';
+import 'package:bta3_physia/features/exams/domain/entities/student_exam_list_item_entity.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 class ExamCard extends StatelessWidget {
-  const ExamCard({super.key, required this.exam, this.onStart});
+  const ExamCard({
+    super.key,
+    required this.item,
+    this.onStart,
+    this.isOpening = false,
+  });
 
-  final ExamsModel exam;
+  final StudentExamListItemEntity item;
   final VoidCallback? onStart;
+  final bool isOpening;
 
   @override
   Widget build(BuildContext context) {
-    // Parse time from "60:00" format to minutes
-    final minutes = int.tryParse(exam.time.split(':').first) ?? 0;
+    final exam = item.exam;
+    final hasAttempt = item.attempt != null;
+    final canOpen = !item.shouldBeHidden && (item.canStart || hasAttempt);
+
+    final buttonText = isOpening
+        ? 'جارٍ فتح الامتحان…'
+        : hasAttempt
+        ? 'استكمال الامتحان'
+        : 'ابدأ الامتحان';
 
     return Container(
       width: double.infinity,
@@ -38,11 +51,11 @@ class ExamCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text(
-                      'متاح لصفّك',
+                      hasAttempt ? 'محاولة محفوظة' : 'متاح الآن',
                       style: AppTextStyle.font12TextSecondaryBoldTajawal(),
                     ),
                     Text(
-                      exam.title,
+                      exam.examName,
                       textAlign: TextAlign.right,
                       style: AppTextStyle.font18TextLightBoldTajawal(),
                     ),
@@ -69,17 +82,19 @@ class ExamCard extends StatelessWidget {
           ),
           verticalSpace(6),
           Text(
-            '${toArabicNumbers(exam.totlaQuestions)} أسئلة • ${toArabicNumbers(exam.totalDegrees)} درجات • ${toArabicNumbers(minutes)} دقيقة',
+            '${toArabicNumbers(exam.questionCount)} أسئلة • '
+            '${toArabicNumbers(exam.totalScore)} درجات • '
+            '${toArabicNumbers(exam.durationMinutes)} دقيقة',
             style: AppTextStyle.font12TextMutedRegularTajawal(),
           ),
           verticalSpace(14),
           CustomButton(
-            onPressed: onStart,
+            onPressed: canOpen && !isOpening ? onStart : null,
             height: 48.h,
             background: ColorPalette.accent,
             foreground: ColorPalette.textPrimary,
             borderRadius: 24.r,
-            text: 'بدء الامتحان',
+            text: buttonText,
             textStyle: AppTextStyle.font16TextPrimaryBoldTajawal(),
           ),
         ],

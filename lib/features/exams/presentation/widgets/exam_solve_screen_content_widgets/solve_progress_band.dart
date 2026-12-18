@@ -1,12 +1,13 @@
+import 'package:bta3_physia/core/helper/arabic_numbers_helper.dart';
 import 'package:bta3_physia/core/helper/spacer.dart';
 import 'package:bta3_physia/core/style/textstyles.dart';
-import 'package:bta3_physia/features/exams/presentation/cubit/exam_solve_state.dart';
+import 'package:bta3_physia/features/exams/presentation/cubit/start_exam_screen_cubit.dart';
 import 'package:bta3_physia/features/exams/presentation/widgets/exam_solve_screen_content_widgets/solve_question_chip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class SolveProgressBand extends StatelessWidget {
-  final ExamSolveState state;
+  final StartExamScreenDataState state;
   final ValueChanged<int> onQuestionTap;
 
   const SolveProgressBand({
@@ -21,7 +22,8 @@ class SolveProgressBand extends StatelessWidget {
       children: [
         Expanded(
           child: Text(
-            state.answeredCounterLabel,
+            'أجبت عن ${toArabicNumbers(state.answeredQuestionsCount)} من '
+            '${toArabicNumbers(state.totalQuestionsCount)}',
             textAlign: TextAlign.end,
             style: AppTextStyle.font13TextMutedRegularTajawal(),
           ),
@@ -39,12 +41,16 @@ class SolveProgressBand extends StatelessWidget {
                   itemBuilder: (context, index) => SolveQuestionChip(
                     valueKey: ValueKey<int>(index),
                     index: index,
-                    isCurrent: index == state.currentIndex,
-                    isAnswered: state.questions[index].isAnswered,
+                    isCurrent: index == state.currentQuestionIndex,
+                    isAnswered:
+                        state.selectedChoiceIndexFor(
+                          state.session.questions[index].questionId,
+                        ) !=
+                        null,
                     onTap: () => onQuestionTap(index),
                   ),
                   separatorBuilder: (context, index) => horizontalSpace(10),
-                  itemCount: state.questions.length,
+                  itemCount: state.totalQuestionsCount,
                 ),
               ),
             ],

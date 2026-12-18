@@ -9,10 +9,9 @@ import 'login_remote_data_source.dart';
 
 class FirebaseLoginRemoteDataSource implements LoginRemoteDataSource {
   const FirebaseLoginRemoteDataSource({
-    required FirebaseAuth auth,
-    required FirebaseFirestore firestore,
-  }) : _auth = auth,
-       _firestore = firestore;
+    required this._auth,
+    required this._firestore,
+  });
 
   final FirebaseAuth _auth;
   final FirebaseFirestore _firestore;
@@ -44,10 +43,6 @@ class FirebaseLoginRemoteDataSource implements LoginRemoteDataSource {
           throw FirebaseAuthException(
             code: FirebaseErrorCodes.studentProfileMissing,
           );
-        }
-
-        if (student[FirestoreFields.isActive] != true) {
-          throw FirebaseAuthException(code: FirebaseErrorCodes.accountInactive);
         }
 
         if (student[FirestoreFields.loggin] != false) {

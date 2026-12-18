@@ -11,23 +11,49 @@ class FirebaseGradesRemoteDataSource implements GradesRemoteDataSource {
 
   final FirebaseFirestore _firestore;
 
-  Query<Map<String, dynamic>> get _gradesQuery => _firestore
-      .collection(FirestoreCollections.grades)
-      .where(FirestoreFields.isDeleting, isEqualTo: false);
+  static const _displayOrderField = 'displayOrder';
+
+  CollectionReference<Map<String, dynamic>> get _grades =>
+      _firestore.collection(FirestoreCollections.grades);
 
   @override
   Future<List<GradeModel>> getGrades() async {
-    final snapshot = await _gradesQuery.get();
+    final snapshot = await _grades.get();
     return _mapGrades(snapshot);
   }
 
   @override
   Stream<List<GradeModel>> streamGrades() {
-    return _gradesQuery.snapshots().map(_mapGrades);
+    return _grades.snapshots().map(_mapGrades);
   }
 
   List<GradeModel> _mapGrades(QuerySnapshot<Map<String, dynamic>> snapshot) {
-    return snapshot.docs.map((document) {
+    final availableGrades = snapshot.docs.where((document) {
+      final data = document.data();
+      final isDeleting = data[FirestoreFields.isDeleting];
+      final isActive = data[FirestoreFields.isActive];
+
+      return isDeleting != true &&
+          (isActive == true ||
+              (!data.containsKey(FirestoreFields.isActive) &&
+                  isDeleting == false));
+    }).toList();
+
+    availableGrades.sort((first, second) {
+      final firstOrder = first.data()[_displayOrderField];
+      final secondOrder = second.data()[_displayOrderField];
+
+      if (firstOrder is int && secondOrder is int) {
+        final order = firstOrder.compareTo(secondOrder);
+        if (order != 0) return order;
+      } else if (firstOrder is int || secondOrder is int) {
+        return firstOrder is int ? -1 : 1;
+      }
+
+      return first.id.compareTo(second.id);
+    });
+
+    return availableGrades.map((document) {
       return GradeModel.fromMap(documentId: document.id, map: document.data());
     }).toList();
   }

@@ -1,7 +1,7 @@
 import 'package:bta3_physia/app/dependency_injection/service_locator.dart';
 import 'package:bta3_physia/app/routes/screen_routes/route_names.dart';
 import 'package:bta3_physia/core/transition/app_transition.dart';
-import 'package:bta3_physia/features/results/data/models/exam_result_model.dart';
+import 'package:bta3_physia/features/results/domain/entities/student_exam_result_entity.dart';
 import 'package:bta3_physia/features/results/presentation/cubit/results_cubit.dart';
 import 'package:bta3_physia/features/results/presentation/screens/exam_result_screen.dart';
 import 'package:bta3_physia/features/results/presentation/screens/results_screen.dart';
@@ -17,27 +17,26 @@ abstract final class ResultsRoutes {
         return AppTransition.simpleTransition(
           settings: settings,
           screen: BlocProvider<ResultsCubit>(
-            create: (_) => getIt<ResultsCubit>(),
+            create: (_) => getIt<ResultsCubit>()..refresh(),
             child: const ResultsScreen(),
           ),
         );
 
       case RouteNames.examResultScreen:
-        final Object? arguments = settings.arguments;
-        final ExamResultModel? result = arguments is ExamResultModel
-            ? arguments
-            : null;
+        final arguments = settings.arguments;
 
         return AppTransition.simpleTransition(
           settings: settings,
           screen: BlocProvider<ResultsCubit>(
-            create: (context) {
+            create: (_) {
               final cubit = getIt<ResultsCubit>();
-              if (result == null) {
-                cubit.markFailure();
+
+              if (arguments is StudentExamResultEntity) {
+                cubit.load(arguments);
               } else {
-                cubit.load(result);
+                cubit.markFailure();
               }
+
               return cubit;
             },
             child: const ExamResultScreen(),

@@ -45,8 +45,13 @@ export const createStudentProfile = onCall<CreateStudentProfileInput>(
         return {created: false};
       }
 
-      const grade = await transaction.get(gradeRef);
-      if (!grade.exists || grade.data()?.isDeleting !== false) {
+      const grade = (await transaction.get(gradeRef)).data();
+      const isAvailableForRegistration = grade &&
+        grade.isDeleting !== true &&
+        (grade.isActive === true ||
+          (!("isActive" in grade) && grade.isDeleting === false));
+
+      if (!isAvailableForRegistration) {
         throw new HttpsError(
           "failed-precondition",
           "الصف المختار لم يعد متاحًا.",

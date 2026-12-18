@@ -1,7 +1,7 @@
 import 'package:bta3_physia/core/helper/spacer.dart';
 import 'package:bta3_physia/core/style/app_color.dart';
 import 'package:bta3_physia/core/style/textstyles.dart';
-import 'package:bta3_physia/features/profile/data/models/profile_account_model.dart';
+import 'package:bta3_physia/features/profile/domain/entities/profile_account_entity.dart';
 import 'package:bta3_physia/features/profile/presentation/widgets/profile_screen_content_widgets/profile_avatar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -14,12 +14,14 @@ class AccountCard extends StatelessWidget {
     this.onTap,
   });
 
-  final ProfileAccountModel account;
+  final ProfileAccountEntity account;
   final bool isActive;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
+    final gradeName = account.gradeName;
+
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -48,12 +50,14 @@ class AccountCard extends StatelessWidget {
                     textAlign: TextAlign.right,
                     style: AppTextStyle.font13TextMutedRegularTajawal(),
                   ),
-                  verticalSpace(6),
-                  Text(
-                    account.grade,
-                    textAlign: TextAlign.right,
-                    style: AppTextStyle.font12TextMutedRegularTajawal(),
-                  ),
+                  if (gradeName != null && gradeName.isNotEmpty) ...[
+                    verticalSpace(6),
+                    Text(
+                      gradeName,
+                      textAlign: TextAlign.right,
+                      style: AppTextStyle.font12TextMutedRegularTajawal(),
+                    ),
+                  ],
                 ],
               ),
             ),

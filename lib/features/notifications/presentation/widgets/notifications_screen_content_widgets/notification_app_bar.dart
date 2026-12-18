@@ -1,18 +1,13 @@
 import 'package:bta3_physia/app/routes/screen_routes/route_names.dart';
 import 'package:bta3_physia/core/style/app_color.dart';
 import 'package:bta3_physia/core/style/textstyles.dart';
-import 'package:bta3_physia/features/notifications/presentation/cubit/notifications_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class NotificationAppBar extends StatelessWidget {
-  final NotificationsState state;
+  const NotificationAppBar({super.key, required this.isPermission});
+
   final bool isPermission;
-  const NotificationAppBar({
-    super.key,
-    required this.state,
-    required this.isPermission,
-  });
 
   @override
   Widget build(BuildContext context) {
@@ -21,11 +16,12 @@ class NotificationAppBar extends StatelessWidget {
       children: [
         InkWell(
           onTap: () {
-            if (Navigator.of(context).canPop()) {
-              Navigator.of(context).pop();
+            final navigator = Navigator.of(context);
+
+            if (navigator.canPop()) {
+              navigator.pop();
             } else {
-              Navigator.of(context)
-                  .pushReplacementNamed(RouteNames.mainNavigationScreen);
+              navigator.pushReplacementNamed(RouteNames.mainNavigationScreen);
             }
           },
           borderRadius: BorderRadius.circular(14.r),
@@ -45,7 +41,6 @@ class NotificationAppBar extends StatelessWidget {
             ),
           ),
         ),
-        // Title & Grade
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
@@ -55,7 +50,7 @@ class NotificationAppBar extends StatelessWidget {
               style: AppTextStyle.font22TextLightBoldTajawal(),
             ),
             Text(
-              state.grade,
+              isPermission ? 'إذن الإشعارات' : 'إشعارات صفّك',
               style: AppTextStyle.font13TextMutedRegularTajawal(),
             ),
           ],

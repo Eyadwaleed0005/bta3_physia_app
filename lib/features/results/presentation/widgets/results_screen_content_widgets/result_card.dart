@@ -4,20 +4,25 @@ import 'package:bta3_physia/core/helper/spacer.dart';
 import 'package:bta3_physia/core/style/app_color.dart';
 import 'package:bta3_physia/core/style/textstyles.dart';
 import 'package:bta3_physia/core/widgets/custom_button.dart';
-import 'package:bta3_physia/features/results/data/models/exam_result_model.dart';
+import 'package:bta3_physia/features/results/domain/entities/student_exam_result_entity.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 
 class ResultCard extends StatelessWidget {
-  final ExamResultModel result;
-  final VoidCallback onTap;
-
   const ResultCard({super.key, required this.result, required this.onTap});
+
+  final StudentExamResultEntity result;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final minutes = int.tryParse(result.duration.split(':').first) ?? 0;
+    final score = _formatScore(result.studentObtainedScore);
+    final totalScore = _formatScore(result.examTotalScore);
+    final submittedDate = toArabicDigits(
+      MaterialLocalizations.of(context)
+          .formatCompactDate(result.examSubmittedAt.toLocal()),
+    );
 
     return Container(
       width: double.infinity,
@@ -41,7 +46,7 @@ class ResultCard extends StatelessWidget {
                       style: AppTextStyle.font12TextSecondaryBoldTajawal(),
                     ),
                     Text(
-                      result.examTitle,
+                      result.examName,
                       textAlign: TextAlign.right,
                       style: AppTextStyle.font18TextLightBoldTajawal(),
                     ),
@@ -68,7 +73,8 @@ class ResultCard extends StatelessWidget {
           ),
           verticalSpace(6),
           Text(
-            '${toArabicNumbers(result.totalQuestions)} أسئلة • ${toArabicNumbers(result.totalDegrees)} درجات • ${toArabicNumbers(minutes)} دقيقة',
+            '$score من $totalScore • تاريخ التسليم $submittedDate',
+            textAlign: TextAlign.right,
             style: AppTextStyle.font12TextMutedRegularTajawal(),
           ),
           verticalSpace(14),
@@ -84,5 +90,11 @@ class ResultCard extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  String _formatScore(double value) {
+    final num score = value == value.truncateToDouble() ? value.toInt() : value;
+
+    return toArabicNumbers(score).replaceAll('.', '٫');
   }
 }

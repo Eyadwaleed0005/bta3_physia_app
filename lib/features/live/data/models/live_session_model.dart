@@ -1,39 +1,27 @@
-import 'package:equatable/equatable.dart';
+import '../../domain/entities/live_session_entity.dart';
 
-class LiveSessionModel extends Equatable {
+class LiveSessionModel {
   const LiveSessionModel({
     required this.id,
-    required this.title,
-    required this.instructor,
-    required this.platform,
+    required this.gradeId,
+    required this.meetingUrl,
+    this.platformType,
+    this.title,
   });
 
   final String id;
-  final String title;
-  final String instructor;
-  final String platform;
+  final String gradeId;
+  final Uri meetingUrl;
+  final String? platformType;
+  final String? title;
 
-  LiveSessionModel copyWith({
-    String? id,
-    String? title,
-    String? instructor,
-    String? platform,
-  }) {
-    return LiveSessionModel(
-      id: id ?? this.id,
-      title: title ?? this.title,
-      instructor: instructor ?? this.instructor,
-      platform: platform ?? this.platform,
+  LiveSessionEntity toEntity() {
+    return LiveSessionEntity(
+      id: id,
+      gradeId: gradeId,
+      meetingUrl: meetingUrl,
+      platformType: platformType,
+      title: title,
     );
   }
-
-  @override
-  List<Object?> get props => [id, title, instructor, platform];
-
-  static const LiveSessionModel defaultSession = LiveSessionModel(
-    id: '1',
-    title: 'مراجعة قوانين الحركة',
-    instructor: 'الأستاذ جمال محمد',
-    platform: 'Zoom',
-  );
 }

@@ -1,38 +1,35 @@
+import 'package:bta3_physia/core/errors/error_model/app_error_model.dart';
 import 'package:equatable/equatable.dart';
 
-enum LiveViewMode { available, empty, loading, failure, offline, opening }
+import '../../domain/entities/live_session_entity.dart';
+
+enum LiveViewMode { loading, success, failure }
 
 class LiveState extends Equatable {
   const LiveState({
-    this.viewMode = LiveViewMode.available,
-    this.liveTitle = 'لا يوجد بث مباشر حاليا',
-    this.grade = 'الصف الثالث الثانوي',
-    this.subject = 'الفيزياء',
-    this.teacher = 'مع الأستاذ جمال محمد',
+    this.viewMode = LiveViewMode.loading,
+    this.session,
+    this.error,
+    this.gradeName,
+    this.isOpening = false,
   });
 
   final LiveViewMode viewMode;
-  final String liveTitle;
-  final String grade;
-  final String subject;
-  final String teacher;
+  final LiveSessionEntity? session;
+  final AppErrorModel? error;
+  final String? gradeName;
+  final bool isOpening;
 
-  LiveState copyWith({
-    LiveViewMode? viewMode,
-    String? liveTitle,
-    String? grade,
-    String? subject,
-    String? teacher,
-  }) {
+  LiveState copyWith({bool? isOpening, String? gradeName}) {
     return LiveState(
-      viewMode: viewMode ?? this.viewMode,
-      liveTitle: liveTitle ?? this.liveTitle,
-      grade: grade ?? this.grade,
-      subject: subject ?? this.subject,
-      teacher: teacher ?? this.teacher,
+      viewMode: viewMode,
+      session: session,
+      error: error,
+      gradeName: gradeName ?? this.gradeName,
+      isOpening: isOpening ?? this.isOpening,
     );
   }
 
   @override
-  List<Object?> get props => [viewMode, liveTitle, grade, subject, teacher];
+  List<Object?> get props => [viewMode, session, error, gradeName, isOpening];
 }

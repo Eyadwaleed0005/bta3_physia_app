@@ -1,10 +1,10 @@
 import 'package:bta3_physia/app/routes/app_images_routes.dart';
 import 'package:bta3_physia/core/helper/spacer.dart';
-import 'package:bta3_physia/core/style/textstyles.dart';
-import 'package:bta3_physia/features/profile/data/models/profile_account_model.dart';
-import 'package:bta3_physia/features/profile/presentation/widgets/profile_screen_content_widgets/profile_card.dart';
-import 'package:bta3_physia/features/profile/presentation/widgets/profile_screen_content_widgets/profile_info_tile.dart';
+import 'package:bta3_physia/features/profile/domain/entities/profile_account_entity.dart';
 import 'package:flutter/material.dart';
+
+import 'profile_card.dart';
+import 'profile_info_tile.dart';
 
 class ProfileOverviewContent extends StatelessWidget {
   const ProfileOverviewContent({
@@ -14,20 +14,21 @@ class ProfileOverviewContent extends StatelessWidget {
     this.onChangePhotoTap,
     this.onPersonalDataTap,
     this.onLogoutTap,
+    this.onDeleteAccountTap,
   });
 
-  final ProfileAccountModel account;
+  final ProfileAccountEntity account;
   final VoidCallback? onAvatarTap;
   final VoidCallback? onChangePhotoTap;
   final VoidCallback? onPersonalDataTap;
   final VoidCallback? onLogoutTap;
+  final VoidCallback? onDeleteAccountTap;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Profile card
         ProfileCard(
           account: account,
           onAvatarTap: onAvatarTap,
@@ -42,14 +43,12 @@ class ProfileOverviewContent extends StatelessWidget {
           icon: Icons.person_outline,
         ),
         verticalSpace(20),
-        //subtitle will be replaced from api
         ProfileInfoTile(
           title: 'الصف الدراسي المسجّل',
-          subtitle: account.grade,
+          subtitle: account.gradeName ?? '',
           svg: AppImage().graduation,
         ),
         verticalSpace(20),
-        // Logout
         ProfileInfoTile(
           title: 'تسجيل الخروج',
           subtitle: 'تبقى بياناتك محفوظة في حسابك',
@@ -57,11 +56,13 @@ class ProfileOverviewContent extends StatelessWidget {
           showChevron: true,
           icon: Icons.logout,
         ),
-        verticalSpace(16),
-        Text(
-          'اضغط على صورة الحساب للتبديل بين حساباتك.',
-          textAlign: TextAlign.right,
-          style: AppTextStyle.font14TextMutedRegularTajawal(),
+        verticalSpace(20),
+        ProfileInfoTile(
+          title: 'حذف الحساب',
+          subtitle: 'حذف حسابك وبياناته نهائيًا',
+          onTap: onDeleteAccountTap,
+          showChevron: true,
+          icon: Icons.delete_outline_rounded,
         ),
       ],
     );
