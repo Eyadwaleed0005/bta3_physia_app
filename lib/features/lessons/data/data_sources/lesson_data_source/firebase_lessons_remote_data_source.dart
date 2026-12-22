@@ -59,7 +59,7 @@ class FirebaseLessonsRemoteDataSource implements LessonsRemoteDataSource {
         return -1;
       }
 
-      final dateComparison = secondCreatedAt.compareTo(firstCreatedAt);
+      final dateComparison = firstCreatedAt.compareTo(secondCreatedAt);
 
       if (dateComparison != 0) {
         return dateComparison;
