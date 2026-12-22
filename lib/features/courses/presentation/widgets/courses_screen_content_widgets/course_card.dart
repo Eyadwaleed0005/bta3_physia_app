@@ -1,10 +1,9 @@
-import 'package:bta3_physia/app/routes/app_images_routes.dart';
 import 'package:bta3_physia/core/helper/spacer.dart';
 import 'package:bta3_physia/core/style/app_color.dart';
 import 'package:bta3_physia/core/style/textstyles.dart';
+import 'package:bta3_physia/features/courses/presentation/widgets/course_details_screen_content_widgets/course_cover_image.dart';
 import 'package:bta3_physia/core/widgets/custom_button.dart';
-import 'package:bta3_physia/features/courses/data/models/course_model.dart';
-import 'package:bta3_physia/features/courses/presentation/widgets/course_free_badge.dart';
+import 'package:bta3_physia/features/courses/domain/entities/course_entity.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -16,14 +15,16 @@ class CourseCard extends StatelessWidget {
     this.onActivate,
   });
 
-  final CourseModel course;
+  final CourseEntity course;
   final VoidCallback? onOpen;
   final VoidCallback? onActivate;
 
   @override
   Widget build(BuildContext context) {
+    final canOpen = course.canOpen;
+
     return InkWell(
-      onTap: course.isFree ? onOpen : onActivate,
+      onTap: canOpen ? onOpen : onActivate,
       child: Container(
         width: double.infinity,
         decoration: BoxDecoration(
@@ -32,19 +33,13 @@ class CourseCard extends StatelessWidget {
           border: Border.all(color: ColorPalette.fieldBorder),
         ),
         clipBehavior: Clip.antiAlias,
-
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             SizedBox(
               height: 160.h,
               width: double.infinity,
-              child: FadeInImage(
-                placeholder: AssetImage(AppImage().courseBanner),
-                fit: BoxFit.fill,
-                filterQuality: FilterQuality.high,
-                image: AssetImage(AppImage().courseBanner),
-              ),
+              child: CourseCoverImage(coverUrl: course.imageUrl),
             ),
             verticalSpace(6),
             Padding(
@@ -53,7 +48,7 @@ class CourseCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text(
-                    course.title,
+                    course.name,
                     style: AppTextStyle.font18TextLightBoldTajawal(),
                   ),
                   verticalSpace(6),
@@ -62,7 +57,7 @@ class CourseCard extends StatelessWidget {
                     style: AppTextStyle.font13TextMutedRegularTajawal(),
                   ),
                   verticalSpace(16),
-                  if (course.isFree)
+                  if (canOpen)
                     Row(
                       children: [
                         Container(
@@ -84,7 +79,38 @@ class CourseCard extends StatelessWidget {
                           ),
                         ),
                         const Spacer(),
-                        const CourseFreeBadge(),
+                        if (course.isFree)
+                          Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 14.w,
+                              vertical: 5.h,
+                            ),
+                            decoration: BoxDecoration(
+                              color: ColorPalette.panelGlass,
+                              borderRadius: BorderRadius.circular(20.r),
+                            ),
+                            child: Text(
+                              'مجاني',
+                              style:
+                                  AppTextStyle.font13TextHighLightBoldTajawal(),
+                            ),
+                          )
+                        else
+                          Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 14.w,
+                              vertical: 5.h,
+                            ),
+                            decoration: BoxDecoration(
+                              color: ColorPalette.panelGlass,
+                              borderRadius: BorderRadius.circular(20.r),
+                            ),
+                            child: Text(
+                              'مفعّل',
+                              style:
+                                  AppTextStyle.font13TextHighLightBoldTajawal(),
+                            ),
+                          ),
                       ],
                     )
                   else
@@ -95,7 +121,7 @@ class CourseCard extends StatelessWidget {
                       foreground: ColorPalette.textPrimary,
                       borderRadius: 24.r,
                       text: 'تفعيل الاشتراك',
-                      prefixIcon: Icon(Icons.lock_outline_rounded),
+                      prefixIcon: const Icon(Icons.lock_outline_rounded),
                       textStyle: AppTextStyle.font15TextPrimaryBoldTajawal(),
                     ),
                 ],

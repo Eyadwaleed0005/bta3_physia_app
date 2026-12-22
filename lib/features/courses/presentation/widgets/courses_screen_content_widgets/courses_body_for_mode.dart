@@ -39,7 +39,7 @@ class CoursesBodyForMode extends StatelessWidget {
           child: CoursesFailureState(onRetryPressed: cubit.refresh),
         );
 
-      case CourseViewMode.available:
+      case CourseViewMode.success:
         return Padding(
           padding: EdgeInsets.only(top: 24.h),
           child: Column(
@@ -55,10 +55,41 @@ class CoursesBodyForMode extends StatelessWidget {
                 onChanged: cubit.updateQuery,
               ),
               verticalSpace(18),
-              CoursesAvailableState(courses: state.visibleCourses),
+              _buildCoursesList(state, cubit),
             ],
           ),
         );
     }
+  }
+
+  Widget _buildCoursesList(CourseState state, CourseCubit cubit) {
+    final visibleCourses = state.visibleCourses;
+
+    if (visibleCourses.isNotEmpty) {
+      return CoursesAvailableState(courses: visibleCourses);
+    }
+
+    final hasQuery = state.query.trim().isNotEmpty;
+
+    final (title, message) = switch ((hasQuery, state.filter)) {
+      (true, _) => (
+        'لا توجد نتائج',
+        'لا يوجد كورس مطابق لبحثك. جرّب كلمة أخرى.',
+      ),
+      (false, CourseFilter.free) => (
+        'لا توجد كورسات مجانية حاليًا',
+        'سيظهر هنا أي كورس مجاني يُنشر لصفّك.',
+      ),
+      (false, CourseFilter.paid) => (
+        'لا توجد كورسات مدفوعة حاليًا',
+        'سيظهر هنا أي كورس مدفوع يُنشر لصفّك.',
+      ),
+    };
+
+    return CoursesEmptyState(
+      title: title,
+      message: message,
+      onRefreshPressed: cubit.refresh,
+    );
   }
 }

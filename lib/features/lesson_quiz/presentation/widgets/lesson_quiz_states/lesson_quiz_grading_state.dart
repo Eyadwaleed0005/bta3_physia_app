@@ -1,11 +1,10 @@
-import 'package:flutter/material.dart';
 import 'package:bta3_physia/app/routes/app_images_routes.dart';
-import 'package:bta3_physia/core/helper/spacer.dart';
 import 'package:bta3_physia/core/style/app_color.dart';
 import 'package:bta3_physia/core/style/textstyles.dart';
+import 'package:bta3_physia/core/widgets/app_notice_card.dart';
 import 'package:bta3_physia/core/widgets/custom_button.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/svg.dart';
 
 class LessonQuizGradingState extends StatelessWidget {
   final bool isLoading;
@@ -14,62 +13,21 @@ class LessonQuizGradingState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Container(
-          padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 24.h),
-          decoration: BoxDecoration(
-            color: ColorPalette.panelGlass,
-            borderRadius: BorderRadius.circular(16.r),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              SvgPicture.asset(AppImage().blueExam, width: 36.r, height: 36.r),
-              verticalSpace(14),
-              Text(
-                'جارٍ تصحيح الامتحان',
-                textAlign: TextAlign.end,
-                style: AppTextStyle.font20TextLightBoldTajawal(),
-              ),
-              verticalSpace(8),
-              Text(
-                'استُلمت إجاباتك. ستظهر النتيجة بعد اكتمال التصحيح.',
-                textAlign: TextAlign.end,
-                style: AppTextStyle.font14TextMutedRegularTajawal(),
-              ),
-            ],
-          ),
-        ),
-        verticalSpace(16),
-        CustomButton(
-          onPressed: () {},
-          titleForRefreash: 'جارٍ التصحيح',
-          isLoading: isLoading,
-          height: 48.h,
-          background: ColorPalette.accent,
-          foreground: ColorPalette.textPrimary,
-          borderRadius: 24.r,
-          textStyle: AppTextStyle.font16TextPrimaryBoldTajawal(),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                Icons.refresh_rounded,
-                size: 20.r,
-                color: ColorPalette.textPrimary,
-              ),
-              horizontalSpace(8),
-              Text(
-                'جارٍ التصحيح',
-                style: AppTextStyle.font16TextPrimaryBoldTajawal(),
-              ),
-            ],
-          ),
-        ),
-      ],
+    return AppNoticeCard(
+      svgPath: AppImage().blueExam,
+      title: 'جارٍ تصحيح الامتحان',
+      message: 'استُلمت إجاباتك. ستظهر النتيجة بعد اكتمال التصحيح.',
+      footer: CustomButton(
+        onPressed: () {},
+        isLoading: isLoading,
+        titleForRefreash: 'جارٍ التصحيح',
+        height: 48.h,
+        background: ColorPalette.accent,
+        foreground: ColorPalette.textPrimary,
+        borderRadius: 24.r,
+        text: 'جارٍ التصحيح',
+        textStyle: AppTextStyle.font16TextPrimaryBoldTajawal(),
+      ),
     );
   }
 }

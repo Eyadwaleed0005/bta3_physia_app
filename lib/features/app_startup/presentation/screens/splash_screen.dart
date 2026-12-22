@@ -15,7 +15,7 @@ class SplashScreen extends StatelessWidget {
       lazy: false,
       create: (_) => getIt<AppStartupCubit>()..checkOnboarding(),
       child: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: AppSystemUi.dark(),
+        value: AppSystemUi.light(),
         child: const Scaffold(body: SplashScreenContent()),
       ),
     );

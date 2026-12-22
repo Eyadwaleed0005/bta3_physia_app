@@ -5,16 +5,17 @@ import 'package:bta3_physia/features/lesson_quiz/presentation/cubit/lesson_quiz_
 import 'package:bta3_physia/features/lesson_quiz/presentation/widgets/lesson_quiz_screen_content_widgets/lesson_quiz_bottom_bar.dart';
 import 'package:bta3_physia/features/lesson_quiz/presentation/widgets/lesson_quiz_screen_content_widgets/lesson_quiz_option_tile.dart';
 import 'package:bta3_physia/features/lesson_quiz/presentation/widgets/lesson_quiz_screen_content_widgets/lesson_quiz_question_card.dart';
+import 'package:bta3_physia/features/lesson_quiz/presentation/widgets/lesson_quiz_states/lesson_quiz_empty_state.dart';
+import 'package:bta3_physia/features/lesson_quiz/presentation/widgets/lesson_quiz_states/lesson_quiz_failure_state.dart';
 import 'package:bta3_physia/features/lesson_quiz/presentation/widgets/lesson_quiz_states/lesson_quiz_grading_state.dart';
-import 'package:bta3_physia/features/lesson_quiz/presentation/widgets/lesson_quiz_states/lesson_quiz_pending_connection_state.dart';
 import 'package:bta3_physia/features/lesson_quiz/presentation/widgets/lesson_quiz_states/lesson_quiz_starting_state.dart';
 import 'package:bta3_physia/features/lesson_quiz/presentation/widgets/lesson_quiz_states/lesson_quiz_submitted_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class LessonQuizBodyForMode extends StatelessWidget {
   final LessonQuizState state;
+
   const LessonQuizBodyForMode({super.key, required this.state});
 
   @override
@@ -23,13 +24,19 @@ class LessonQuizBodyForMode extends StatelessWidget {
 
     switch (state.viewMode) {
       case LessonQuizViewMode.starting:
-        return const _QuizScrollable(child: LessonQuizStartingState());
+        return LessonQuizStartingState();
 
       case LessonQuizViewMode.solving:
         return _buildSolvingBody(context, cubit);
 
       case LessonQuizViewMode.grading:
-        return const _QuizScrollable(child: LessonQuizGradingState());
+        return LessonQuizGradingState();
+
+      case LessonQuizViewMode.failure:
+        return LessonQuizFailureState(onRetryPressed: cubit.retry);
+
+      case LessonQuizViewMode.empty:
+        return LessonQuizEmptyState(onRefreshPressed: cubit.refresh);
 
       case LessonQuizViewMode.submitted:
         return LessonQuizSubmittedState(
@@ -43,14 +50,6 @@ class LessonQuizBodyForMode extends StatelessWidget {
             );
           },
         );
-
-      case LessonQuizViewMode.pendingConnection:
-        return _QuizScrollable(
-          child: LessonQuizPendingConnectionState(
-            onRetryPressed: () => cubit.retryPendingSubmission(),
-            onReturnPressed: () => Navigator.of(context).pop(),
-          ),
-        );
     }
   }
 
@@ -61,59 +60,36 @@ class LessonQuizBodyForMode extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(
-          child: SingleChildScrollView(
-            physics: const BouncingScrollPhysics(),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                verticalSpace(16),
-                LessonQuizQuestionCard(state: state),
-                verticalSpace(16),
-                for (
-                  int index = 0;
-                  index < question.answersText.length;
-                  index++
-                ) ...[
-                  if (index != 0) verticalSpace(10),
-                  LessonQuizOptionTile(
-                    index: index,
-                    text: question.answersText[index],
-                    isSelected: question.selectedAnswerIndex == index,
-                    onTap: () => cubit.selectAnswer(index),
-                  ),
-                ],
-              ],
-            ),
-          ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            verticalSpace(16),
+            LessonQuizQuestionCard(state: state),
+            verticalSpace(16),
+            for (int index = 0; index < question.choices.length; index++) ...[
+              if (index != 0) verticalSpace(10),
+              LessonQuizOptionTile(
+                index: index,
+                text: question.choices[index],
+                isSelected: state.currentSelectedChoice == index,
+                onTap: () => cubit.selectAnswer(index),
+              ),
+            ],
+          ],
         ),
+        verticalSpace(16),
+
         LessonQuizBottomBar(
           isFirstQuestion: state.isFirstQuestion,
           isLastQuestion: state.isLastQuestion,
           onBackToLessonPressed: () => Navigator.of(context).pop(),
           onPreviousPressed: cubit.previousQuestion,
           onNextPressed: cubit.nextQuestion,
-          onSubmitPressed: cubit.confirmSubmission,
+          onSubmitPressed: cubit.submit,
           isCurrentQuestionAnswered: state.isCurrentQuestionAnswered,
         ),
         verticalSpace(16),
       ],
-    );
-  }
-}
-
-class _QuizScrollable extends StatelessWidget {
-  final Widget child;
-  const _QuizScrollable({required this.child});
-
-  @override
-  Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      physics: const BouncingScrollPhysics(),
-      child: Padding(
-        padding: EdgeInsets.only(top: 8.h),
-        child: child,
-      ),
     );
   }
 }

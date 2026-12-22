@@ -7,7 +7,7 @@ abstract final class FirestoreFields {
   static const String emailNormalized = 'emailNormalized';
   static const String phoneNumber = 'phoneNumber';
   static const String gradeId = 'gradeId';
-  static const String loggin = 'loggin';
+  static const String isLoggedIn = 'isLoggedIn';
   static const String isActive = 'isActive';
 
   static const String title = 'title';
@@ -16,9 +16,20 @@ abstract final class FirestoreFields {
   static const String isFree = 'isFree';
   static const String isPublished = 'isPublished';
 
+  static const String courseId = 'courseId';
+  static const String lessonId = 'lessonId';
+  static const String activeCourseIds = 'activeCourseIds';
   static const String courseGrade = 'courseGrade';
   static const String courseIsFree = 'courseIsFree';
   static const String courseImageUrl = 'courseImageUrl';
+  static const String courseImageStoragePath = 'courseImageStoragePath';
+
+  static const String youtubeUrl = 'youtubeUrl';
+  static const String pdfUrl = 'pdfUrl';
+  static const String pdfStoragePath = 'pdfStoragePath';
+  static const String pdfFileName = 'pdfFileName';
+  static const String pdfFileSize = 'pdfFileSize';
+  static const String questionImageStoragePath = 'questionImageStoragePath';
 
   static const String liveSessionJoinUrl = 'meetingUrl';
   static const String liveSessionPlatformType = 'platformType';

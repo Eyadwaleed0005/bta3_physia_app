@@ -11,7 +11,7 @@ class LogoutScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: AppSystemUi.dark(),
+      value: AppSystemUi.light(),
       child: AppScreenBackdrop(
         child: SafeArea(
           child: Scaffold(

@@ -45,11 +45,11 @@ class FirebaseLoginRemoteDataSource implements LoginRemoteDataSource {
           );
         }
 
-        if (student[FirestoreFields.loggin] != false) {
+        if (student[FirestoreFields.isLoggedIn] == true) {
           throw FirebaseAuthException(code: FirebaseErrorCodes.alreadyLoggedIn);
         }
 
-        transaction.update(studentRef, {FirestoreFields.loggin: true});
+        transaction.update(studentRef, {FirestoreFields.isLoggedIn: true});
       });
 
       loginCompleted = true;

@@ -1,6 +1,6 @@
 import 'package:bta3_physia/core/helper/arabic_numbers_helper.dart';
-import 'package:bta3_physia/features/lesson_quiz/data/models/lesson_quiz_model.dart';
-import 'package:bta3_physia/features/lesson_quiz/data/models/lesson_quiz_result_model.dart';
+import 'package:bta3_physia/features/lesson_quiz/domain/entities/lesson_quiz_question_entity.dart';
+import 'package:bta3_physia/features/lesson_quiz/domain/entities/lesson_quiz_result_entity.dart';
 import 'package:equatable/equatable.dart';
 
 enum LessonQuizViewMode {
@@ -8,86 +8,127 @@ enum LessonQuizViewMode {
   solving,
   grading,
   submitted,
-  pendingConnection,
+  failure,
+  empty,
 }
 
 class LessonQuizState extends Equatable {
   const LessonQuizState({
-    this.title = 'تدريب الدرس',
-    this.examTitle = 'المسافة والإزاحة',
+    this.examTitle = '',
+    this.lessonId = '',
     this.viewMode = LessonQuizViewMode.starting,
-    this.questions = const [],
+    this.questions = const <LessonQuizQuestionEntity>[],
+    this.selectedChoices = const <String, int>{},
     this.currentIndex = 0,
     this.result,
+    this.errorMessage,
   });
 
-  final String title;
   final String examTitle;
+  final String lessonId;
   final LessonQuizViewMode viewMode;
-  final List<LessonQuizModel> questions;
+  final List<LessonQuizQuestionEntity> questions;
+  final Map<String, int> selectedChoices;
   final int currentIndex;
-  final LessonQuizResultModel? result;
+  final LessonQuizResultEntity? result;
+  final String? errorMessage;
 
   int get totalQuestions => questions.length;
 
-  LessonQuizModel? get currentQuestion {
-    if (currentIndex < 0 || currentIndex >= questions.length) return null;
+  LessonQuizQuestionEntity? get currentQuestion {
+    if (currentIndex < 0 || currentIndex >= questions.length) {
+      return null;
+    }
+
     return questions[currentIndex];
   }
 
-  int get answeredCount =>
-      questions.where((question) => question.isAnswered).length;
+  int? get currentSelectedChoice {
+    final question = currentQuestion;
+
+    if (question == null) {
+      return null;
+    }
+
+    return selectedChoices[question.questionId];
+  }
+
+  int get answeredCount {
+    return questions
+        .where((question) => selectedChoices.containsKey(question.questionId))
+        .length;
+  }
 
   int get unansweredCount => totalQuestions - answeredCount;
 
-  int get correctCount => questions
-      .where((question) => question.isAnswered && question.isCorrect)
-      .length;
+  int get correctCount {
+    return questions.where(_isQuestionCorrect).length;
+  }
 
   int get wrongCount => answeredCount - correctCount;
 
-  int get totalDegrees =>
-      questions.fold(0, (total, question) => total + question.degrees);
+  int get totalDegrees {
+    return questions.fold<int>(0, (total, question) => total + question.degree);
+  }
 
-  int get score => questions
-      .where((question) => question.isAnswered && question.isCorrect)
-      .fold(0, (total, question) => total + question.degrees);
+  int get score {
+    return questions
+        .where(_isQuestionCorrect)
+        .fold<int>(0, (total, question) => total + question.degree);
+  }
 
   bool get isFirstQuestion => currentIndex <= 0;
 
   bool get isLastQuestion => currentIndex >= totalQuestions - 1;
 
-  String get questionCounterLabel =>
-      'السؤال ${toArabicNumbers(currentIndex + 1)} من ${toArabicNumbers(totalQuestions)}';
+  bool get isCurrentQuestionAnswered => currentSelectedChoice != null;
 
-  bool get isCurrentQuestionAnswered => currentQuestion?.isAnswered ?? false;
+  String get questionCounterLabel {
+    return 'السؤال ${toArabicNumbers(currentIndex + 1)} '
+        'من ${toArabicNumbers(totalQuestions)}';
+  }
+
+  bool _isQuestionCorrect(LessonQuizQuestionEntity question) {
+    final selectedChoice = selectedChoices[question.questionId];
+
+    return selectedChoice != null &&
+        question.correctChoiceIndex != null &&
+        selectedChoice == question.correctChoiceIndex;
+  }
 
   LessonQuizState copyWith({
     String? title,
-    String? subTitle,
     String? examTitle,
+    String? lessonId,
     LessonQuizViewMode? viewMode,
-    List<LessonQuizModel>? questions,
+    List<LessonQuizQuestionEntity>? questions,
+    Map<String, int>? selectedChoices,
     int? currentIndex,
-    LessonQuizResultModel? result,
+    LessonQuizResultEntity? result,
+    String? errorMessage,
+    bool clearError = false,
   }) {
     return LessonQuizState(
-      title: title ?? this.title,
       examTitle: examTitle ?? this.examTitle,
+      lessonId: lessonId ?? this.lessonId,
       viewMode: viewMode ?? this.viewMode,
       questions: questions ?? this.questions,
+      selectedChoices: selectedChoices ?? this.selectedChoices,
       currentIndex: currentIndex ?? this.currentIndex,
       result: result ?? this.result,
+      errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
     );
   }
 
   @override
   List<Object?> get props => [
-    title,
     examTitle,
+    lessonId,
     viewMode,
     questions,
+    selectedChoices,
     currentIndex,
     result,
+    errorMessage,
   ];
 }

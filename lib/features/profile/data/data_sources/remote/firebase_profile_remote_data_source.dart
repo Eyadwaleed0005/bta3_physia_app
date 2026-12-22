@@ -200,9 +200,11 @@ class FirebaseProfileRemoteDataSource implements ProfileRemoteDataSource {
         _requireCurrentUser(userId);
 
         if (!studentSnapshot.exists) return;
-        if (studentSnapshot.data()?[FirestoreFields.loggin] == false) return;
+        if (studentSnapshot.data()?[FirestoreFields.isLoggedIn] == false) {
+          return;
+        }
 
-        transaction.update(studentRef, {FirestoreFields.loggin: false});
+        transaction.update(studentRef, {FirestoreFields.isLoggedIn: false});
       },
       timeout: _writeTimeout,
       maxAttempts: 1,

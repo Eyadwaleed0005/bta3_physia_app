@@ -148,7 +148,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     switch (index) {
       case MainNavigationTabs.courses:
         return BlocProvider(
-          create: (_) => getIt<CourseCubit>(),
+          create: (_) => getIt<CourseCubit>()..load(),
           child: const CoursesScreen(),
         );
 

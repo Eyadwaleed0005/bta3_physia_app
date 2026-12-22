@@ -43,10 +43,15 @@ class LessonQuizResultDetails extends StatelessWidget {
           style: AppTextStyle.font16TextSecondaryBoldTajawal(),
         ),
         verticalSpace(12),
-        for (int index = 0; index < result.answers.length; index++) ...[
-          if (index != 0) verticalSpace(16),
-          LessonQuizResultCard(answers: result, index: index),
-        ],
+        ListView.separated(
+          shrinkWrap: true,
+          physics: NeverScrollableScrollPhysics(),
+          itemBuilder: (context, index) =>
+              LessonQuizResultCard(answers: result, index: index),
+          separatorBuilder: (context, index) => verticalSpace(16),
+          itemCount: result.questions.length,
+        ),
+
         verticalSpace(24),
         CustomButton(
           text: 'إعاده التدريب',

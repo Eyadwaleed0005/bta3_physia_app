@@ -1,8 +1,8 @@
 import 'package:bta3_physia/app/dependency_injection/service_locator.dart';
 import 'package:bta3_physia/app/routes/screen_routes/route_names.dart';
 import 'package:bta3_physia/core/transition/app_transition.dart';
-import 'package:bta3_physia/features/lesson_quiz/data/models/lesson_quiz_model.dart';
-import 'package:bta3_physia/features/lesson_quiz/data/models/lesson_quiz_result_model.dart';
+import 'package:bta3_physia/features/lesson_quiz/domain/entities/lesson_quiz_result_entity.dart';
+import 'package:bta3_physia/features/lesson_quiz/presentation/args/lesson_quiz_args.dart';
 import 'package:bta3_physia/features/lesson_quiz/presentation/cubit/lesson_quiz_cubit.dart';
 import 'package:bta3_physia/features/lesson_quiz/presentation/cubit/lesson_quiz_results_cubit.dart';
 import 'package:bta3_physia/features/lesson_quiz/presentation/screens/lesson_quiz_result_screen.dart';
@@ -17,32 +17,30 @@ abstract final class LessonQuizRoutes {
     switch (settings.name) {
       case RouteNames.lessonQuizScreen:
         final Object? arguments = settings.arguments;
-        final LessonQuizModel? quiz = arguments is LessonQuizModel
-            ? arguments
-            : null;
+
+        if (arguments is! LessonQuizArgs) {
+          return null;
+        }
+
         return AppTransition.simpleTransition(
           settings: settings,
           screen: BlocProvider<LessonQuizCubit>(
-            create: (context) =>
-                getIt<LessonQuizCubit>()..startAttempt(quiz: quiz),
-            child: LessonsQuizScreen(),
+            create: (_) => getIt<LessonQuizCubit>()..load(args: arguments),
+            child: const LessonsQuizScreen(),
           ),
         );
+
       case RouteNames.lessonQuizResultScreen:
         final Object? arguments = settings.arguments;
-        final LessonQuizResultModel? result = arguments is LessonQuizResultModel
-            ? arguments
-            : null;
+
+        if (arguments is! LessonQuizResultEntity) {
+          return null;
+        }
+
         return AppTransition.simpleTransition(
           settings: settings,
           screen: BlocProvider<LessonQuizResultsCubit>(
-            create: (context) {
-              final cubit = getIt<LessonQuizResultsCubit>();
-
-              cubit.load(result!);
-
-              return cubit;
-            },
+            create: (_) => getIt<LessonQuizResultsCubit>()..load(arguments),
             child: const LessonQuizResultScreen(),
           ),
         );

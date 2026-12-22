@@ -1,5 +1,8 @@
 import 'package:bta3_physia/app/dependency_injection/service_locator.dart';
 import 'package:bta3_physia/app/routes/screen_routes/route_names.dart';
+import 'package:bta3_physia/core/helper/spacer.dart';
+import 'package:bta3_physia/core/style/app_color.dart';
+import 'package:bta3_physia/core/style/textstyles.dart';
 import 'package:bta3_physia/core/widgets/custom_operation_result_dialog.dart';
 import 'package:bta3_physia/core/widgets/custom_text_form_field.dart';
 import 'package:bta3_physia/features/profile/presentation/cubit/profile_cubit.dart';
@@ -9,6 +12,7 @@ import 'package:bta3_physia/features/profile/presentation/widgets/profile_states
 import 'package:bta3_physia/features/profile/presentation/widgets/profile_states/profile_processing_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'profile_overview_content.dart';
 
@@ -167,26 +171,69 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
             onActionPressed: _confirmDeletion,
             content: Form(
               key: _formKey,
-              child: CustomTextFormField(
-                controller: _passwordController,
-                labelText: 'كلمة المرور الحالية',
-                hintText: 'أدخل كلمة المرور الحالية',
-                keyboardType: TextInputType.visiblePassword,
-                textInputAction: TextInputAction.done,
-                textDirection: TextDirection.ltr,
-                isPassword: true,
-                obscureText: true,
-                showPasswordCopyIcon: false,
-                enabled: !isLeaving,
-                errorText: _errorMessage,
-                onChanged: (_) => _clearError(),
-                onSubmitted: (_) => _confirmDeletion(),
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'أدخل كلمة المرور الحالية.';
-                  }
-                  return null;
-                },
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Container(
+                    padding: EdgeInsets.all(12.r),
+                    decoration: BoxDecoration(
+                      color: ColorPalette.crimsonHover.withValues(alpha: 0.10),
+                      borderRadius: BorderRadius.circular(12.r),
+                      border: Border.all(
+                        color: ColorPalette.crimsonHover.withValues(
+                          alpha: 0.35,
+                        ),
+                      ),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
+                          Icons.warning_amber_rounded,
+                          size: 22.r,
+                          color: ColorPalette.crimsonHover,
+                        ),
+                        horizontalSpace(8),
+                        Expanded(
+                          child: Text(
+                            'سيتم حذف حسابك نهائيًا، مع إزالة اشتراكك من جميع الكورسات '
+                            'وحذف كل نتائج الامتحانات والتدريبات. لا يمكن التراجع عن هذه العملية.',
+                            textAlign: TextAlign.start,
+                            textDirection: TextDirection.rtl,
+                            style: AppTextStyle.font13TextMutedRegularTajawal()
+                                .copyWith(
+                                  color: ColorPalette.crimsonHover,
+                                  height: 1.5,
+                                ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  verticalSpace(14),
+                  CustomTextFormField(
+                    controller: _passwordController,
+                    labelText: 'كلمة المرور الحالية',
+                    hintText: 'أدخل كلمة المرور الحالية',
+                    keyboardType: TextInputType.visiblePassword,
+                    textInputAction: TextInputAction.done,
+                    textDirection: TextDirection.ltr,
+                    isPassword: true,
+                    obscureText: true,
+                    showPasswordCopyIcon: false,
+                    enabled: !isLeaving,
+                    errorText: _errorMessage,
+                    onChanged: (_) => _clearError(),
+                    onSubmitted: (_) => _confirmDeletion(),
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'أدخل كلمة المرور الحالية.';
+                      }
+                      return null;
+                    },
+                  ),
+                ],
               ),
             ),
           ),

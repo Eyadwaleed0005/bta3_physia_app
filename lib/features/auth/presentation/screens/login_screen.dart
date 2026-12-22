@@ -9,7 +9,7 @@ class LoginScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: AppSystemUi.dark(),
+      value: AppSystemUi.light(),
       child: const Scaffold(
         backgroundColor: Colors.transparent,
         body: LoginScreenContent(),

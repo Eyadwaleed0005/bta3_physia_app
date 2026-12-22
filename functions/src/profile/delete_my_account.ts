@@ -62,6 +62,7 @@ export const deleteMyAccount = onCall(
         }
       });
 
+      await removeStudentFromCourses(uid);
       await deleteStudentDocuments("examResults", uid);
       await deleteStudentDocuments("examAttemptAnswers", uid);
       await db.recursiveDelete(studentRef);
@@ -86,6 +87,30 @@ export const deleteMyAccount = onCall(
     }
   },
 );
+
+/**
+ * Removes the student from every course enrollment array.
+ * @param {string} studentId Student UID.
+ */
+async function removeStudentFromCourses(studentId: string): Promise<void> {
+  const db = getFirestore();
+  const snapshot = await db.collection("courses")
+    .where("studentId", "array-contains", studentId)
+    .get();
+
+  for (let offset = 0; offset < snapshot.docs.length; offset += batchSize) {
+    const batch = db.batch();
+
+    for (const document of snapshot.docs.slice(offset, offset + batchSize)) {
+      batch.update(document.ref, {
+        studentId: FieldValue.arrayRemove(studentId),
+        updatedAt: FieldValue.serverTimestamp(),
+      });
+    }
+
+    await batch.commit();
+  }
+}
 
 /**
  * Deletes documents that belong to the authenticated student.

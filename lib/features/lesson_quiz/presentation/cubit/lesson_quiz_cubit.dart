@@ -1,110 +1,172 @@
 import 'dart:async';
 
-import 'package:bta3_physia/features/lesson_quiz/data/models/lesson_quiz_model.dart';
-import 'package:bta3_physia/features/lesson_quiz/data/models/lesson_quiz_result_model.dart';
+import 'package:bta3_physia/features/lesson_quiz/domain/use_cases/get_lesson_quiz_use_case.dart';
+import 'package:bta3_physia/features/lesson_quiz/presentation/args/lesson_quiz_args.dart';
 import 'package:bta3_physia/features/lesson_quiz/presentation/cubit/lesson_quiz_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class LessonQuizCubit extends Cubit<LessonQuizState> {
-  LessonQuizCubit()
-    : super(LessonQuizState());
+  LessonQuizCubit({required GetLessonQuizUseCase getLessonQuizUseCase})
+    : _getLessonQuizUseCase = getLessonQuizUseCase,
+      super(const LessonQuizState());
 
-  Timer? _transition;
+  final GetLessonQuizUseCase _getLessonQuizUseCase;
 
-  void startAttempt({LessonQuizModel? quiz}) {
-    _transition?.cancel();
+  LessonQuizArgs? _args;
+  Timer? _gradingTimer;
+  bool _isLoading = false;
+
+  Future<void> load({required LessonQuizArgs args}) async {
+    if (isClosed || _isLoading) {
+      return;
+    }
+
+    _args = args;
+    _isLoading = true;
+    _gradingTimer?.cancel();
 
     emit(
       LessonQuizState(
-        examTitle: quiz?.title ?? state.examTitle,
+        examTitle: args.lessonTitle,
+        lessonId: args.lessonId,
         viewMode: LessonQuizViewMode.starting,
-        questions: LessonQuizModel.defaultQuestions(),
       ),
     );
 
-    _transition = Timer(const Duration(milliseconds: 800), () {
-      if (isClosed) return;
-      emit(state.copyWith(viewMode: LessonQuizViewMode.solving));
-    });
-  }
+    try {
+      final result = await _getLessonQuizUseCase(lessonId: args.lessonId);
 
-  void confirmSubmission() {
-    _transition?.cancel();
+      if (isClosed) {
+        return;
+      }
 
-    emit(state.copyWith(viewMode: LessonQuizViewMode.grading));
-
-    _transition = Timer(const Duration(milliseconds: 1200), () {
-      if (isClosed) return;
-      emit(
-        state.copyWith(
-          viewMode: LessonQuizViewMode.submitted,
-          result: _buildResult(),
+      result.fold(
+        (error) => emit(
+          LessonQuizState(
+            examTitle: args.lessonTitle,
+            lessonId: args.lessonId,
+            viewMode: LessonQuizViewMode.failure,
+            errorMessage: error.message,
+          ),
         ),
+        (questions) {
+          if (questions.isEmpty) {
+            emit(
+              LessonQuizState(
+                examTitle: args.lessonTitle,
+                lessonId: args.lessonId,
+                viewMode: LessonQuizViewMode.empty,
+              ),
+            );
+            return;
+          }
+
+          emit(
+            LessonQuizState(
+              examTitle: args.lessonTitle,
+              lessonId: args.lessonId,
+              viewMode: LessonQuizViewMode.solving,
+              questions: questions,
+            ),
+          );
+        },
       );
-    });
+    } finally {
+      _isLoading = false;
+    }
   }
 
-  void setViewMode(LessonQuizViewMode mode) {
-    _transition?.cancel();
-
-    emit(state.copyWith(viewMode: mode));
-  }
-
-  void selectAnswer(int answerIndex) {
-    if (state.viewMode != LessonQuizViewMode.solving) return;
+  void selectAnswer(int choiceIndex) {
+    if (isClosed || state.viewMode != LessonQuizViewMode.solving) {
+      return;
+    }
 
     final question = state.currentQuestion;
-    if (question == null) return;
 
-    final updatedQuestions = [...state.questions];
-    updatedQuestions[state.currentIndex] = question.copyWith(
-      selectedAnswerIndex: answerIndex,
-    );
+    if (question == null ||
+        choiceIndex < 0 ||
+        choiceIndex >= question.choices.length) {
+      return;
+    }
 
-    emit(state.copyWith(questions: updatedQuestions));
+    final updatedChoices = Map<String, int>.from(state.selectedChoices)
+      ..[question.questionId] = choiceIndex;
+
+    emit(state.copyWith(selectedChoices: updatedChoices));
   }
 
   void nextQuestion() {
-    if (state.isLastQuestion) return;
-    if (!state.isCurrentQuestionAnswered) return;
+    if (isClosed ||
+        state.viewMode != LessonQuizViewMode.solving ||
+        state.isLastQuestion ||
+        !state.isCurrentQuestionAnswered) {
+      return;
+    }
 
     emit(state.copyWith(currentIndex: state.currentIndex + 1));
   }
 
   void previousQuestion() {
-    if (state.isFirstQuestion) return;
+    if (isClosed || state.viewMode != LessonQuizViewMode.solving) {
+      return;
+    }
+
+    if (state.isFirstQuestion) {
+      return;
+    }
+
     emit(state.copyWith(currentIndex: state.currentIndex - 1));
   }
 
-  void goToQuestion(int index) {
-    if (index < 0 || index >= state.totalQuestions) return;
-    emit(state.copyWith(currentIndex: index));
+  void submit() {
+    if (isClosed ||
+        state.viewMode != LessonQuizViewMode.solving ||
+        state.totalQuestions == 0) {
+      return;
+    }
+
+    _gradingTimer?.cancel();
+    emit(state.copyWith(viewMode: LessonQuizViewMode.grading));
+
+    _gradingTimer = Timer(Duration(milliseconds: 900), () {
+      if (isClosed) {
+        return;
+      }
+
+      final args = _args;
+
+      if (args == null) {
+        return;
+      }
+
+      final result = args.toResult(
+        questions: state.questions,
+        selectedChoices: Map<String, int>.unmodifiable(state.selectedChoices),
+        submittedAt: DateTime.now(),
+      );
+
+      emit(
+        state.copyWith(viewMode: LessonQuizViewMode.submitted, result: result),
+      );
+    });
   }
 
-  void retryPendingSubmission() {
-    confirmSubmission();
+  void retry() {
+    final args = _args;
+
+    if (args == null) {
+      return;
+    }
+
+    unawaited(load(args: args));
   }
 
-  void refresh() {
-    startAttempt();
-  }
-
-  LessonQuizResultModel _buildResult() {
-    return LessonQuizResultModel(
-      id: '${state.examTitle}-${DateTime.now().millisecondsSinceEpoch}',
-      examTitle: state.examTitle,
-      score: state.score,
-      totalDegrees: state.totalDegrees,
-      correctCount: state.correctCount,
-      wrongCount: state.wrongCount,
-      unansweredCount: state.unansweredCount,
-      answers: state.questions,
-    );
-  }
+  void refresh() => retry();
 
   @override
   Future<void> close() async {
-    _transition?.cancel();
-    await super.close();
+    _gradingTimer?.cancel();
+
+    return super.close();
   }
 }

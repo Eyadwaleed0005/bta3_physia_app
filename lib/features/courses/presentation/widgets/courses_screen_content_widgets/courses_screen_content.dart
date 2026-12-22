@@ -20,7 +20,7 @@ class CoursesScreenContent extends StatelessWidget {
             children: [
               CustomAppBar(
                 title: state.title,
-                subTitle: state.subTitle,
+                subTitle: 'الفيزياء',
                 showContentOnly: false,
               ),
               Expanded(

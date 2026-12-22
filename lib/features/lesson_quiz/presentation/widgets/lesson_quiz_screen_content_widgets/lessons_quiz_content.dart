@@ -19,9 +19,15 @@ class LessonsQuizContent extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              CustomAppBar(title: state.title, subTitle: state.examTitle),
+              CustomAppBar(title: 'تدريب الدرس', subTitle: state.examTitle),
               verticalSpace(16),
-              Expanded(child: LessonQuizBodyForMode(state: state)),
+              Expanded(
+                child: SingleChildScrollView(
+                  physics: const BouncingScrollPhysics(),
+
+                  child: LessonQuizBodyForMode(state: state),
+                ),
+              ),
             ],
           ),
         );

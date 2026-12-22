@@ -21,7 +21,7 @@ class OnboardingScreen extends StatelessWidget {
           Navigator.of(context).pushReplacementNamed(RouteNames.loginScreen);
         },
         child: AnnotatedRegion<SystemUiOverlayStyle>(
-          value: AppSystemUi.dark(),
+          value: AppSystemUi.light(),
           child: const Scaffold(
             backgroundColor: Colors.transparent,
             body: OnboardingScreenContent(),

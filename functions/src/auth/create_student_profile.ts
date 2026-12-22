@@ -64,7 +64,7 @@ export const createStudentProfile = onCall<CreateStudentProfileInput>(
         email,
         phoneNumber: phoneNumber.trim(),
         gradeId: selectedGradeId,
-        loggin: true,
+        isLoggedIn: true,
         createdAt: FieldValue.serverTimestamp(),
       });
 

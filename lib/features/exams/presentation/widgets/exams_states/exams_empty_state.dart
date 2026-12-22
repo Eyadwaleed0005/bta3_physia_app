@@ -29,7 +29,7 @@ class ExamsEmptyState extends StatelessWidget {
               SvgPicture.asset(AppImage().blueExam, width: 36.r, height: 36.r),
               verticalSpace(14),
               Text(
-                'لا توجد امتحانات مناحة',
+                'لا توجد امتحانات متاحة',
                 textAlign: TextAlign.end,
                 style: AppTextStyle.font20TextLightBoldTajawal(),
               ),
