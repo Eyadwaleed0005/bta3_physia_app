@@ -72,12 +72,12 @@ class _SplashScreenContentState extends State<SplashScreenContent>
   Widget build(BuildContext context) {
     return BlocListener<AppStartupCubit, AppStartupState>(
       listener: (_, state) => _navigateIfReady(state),
-      child: Center(
+      child: SizedBox.expand(
         child: Lottie.asset(
           AppImage().splash,
           controller: _controller,
-          width: double.infinity,
-          fit: BoxFit.fill,
+          fit: BoxFit.cover,
+          alignment: Alignment.center,
           onLoaded: _playAnimation,
         ),
       ),
