@@ -8,9 +8,9 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 class LiveOpeningState extends StatelessWidget {
   const LiveOpeningState({
     super.key,
-    this.title = 'جارٍ فتح البث في Zoom',
-    this.subtitle = 'سننتقل إلى تطبيق Zoom لفتح البث.',
-    this.buttonText = 'جارٍ فتح Zoom',
+    this.title = 'جارٍ فتح البث',
+    this.subtitle = 'سننتقل إلى التطبيق لفتح البث.',
+    this.buttonText = 'جارٍ فتح التطبيق',
     this.returnButtonText = 'العودة إلى البث',
     this.onReturnPressed,
   });

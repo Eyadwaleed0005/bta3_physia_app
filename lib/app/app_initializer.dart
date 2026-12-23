@@ -1,4 +1,5 @@
 import 'package:bta3_physia/app/dependency_injection/service_locator.dart';
+import 'package:bta3_physia/features/notifications/data/local/local_notification_data_source.dart';
 import 'package:bta3_physia/features/notifications/presentation/cubit/notifications_cubit.dart';
 import 'package:bta3_physia/features/notifications/services/firebase_notification_background_handler.dart';
 import 'package:bta3_physia/features/notifications/services/notification_session_service.dart';
@@ -30,6 +31,10 @@ abstract final class AppInitializer {
     );
 
     setupServiceLocator();
+
+    await getIt<LocalNotificationDataSource>().initialize(
+      requestPermission: false,
+    );
 
     NotificationSessionService(notifications: getIt<NotificationsCubit>())
         .start();

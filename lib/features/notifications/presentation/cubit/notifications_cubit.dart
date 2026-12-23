@@ -66,6 +66,7 @@ class NotificationsCubit extends Cubit<NotificationsState> {
 
   bool _isInitializing = false;
   bool _isInitialized = false;
+  bool _isListening = false;
   bool _isUnsubscribing = false;
   bool _isClosing = false;
   int _inboxVersion = 0;
@@ -76,23 +77,17 @@ class NotificationsCubit extends Cubit<NotificationsState> {
     if (!_canEmit || _isInitializing || _isInitialized) return;
 
     _isInitializing = true;
-    emit(state.copyWith(clearServiceError: true));
 
     try {
+      _listenForPushNotifications();
+
       final result = await _initializeNotifications();
       if (!_canEmit) return;
 
       await result.fold<Future<void>>(
         (error) async => _reportServiceError(error),
         (_) async {
-          _foregroundSubscription = _streamForegroundNotifications().listen(
-            _handleForegroundResult,
-          );
-
-          _openedSubscription = _streamOpenedNotifications().listen(
-            (result) =>
-                result.fold<void>(_reportServiceError, _requestNavigation),
-          );
+          emit(state.copyWith(clearServiceError: true));
 
           _isInitialized = true;
 
@@ -109,6 +104,20 @@ class NotificationsCubit extends Cubit<NotificationsState> {
     } finally {
       _isInitializing = false;
     }
+  }
+
+  void _listenForPushNotifications() {
+    if (_isListening) return;
+
+    _isListening = true;
+
+    _foregroundSubscription = _streamForegroundNotifications().listen(
+      _handleForegroundResult,
+    );
+
+    _openedSubscription = _streamOpenedNotifications().listen(
+      (result) => result.fold<void>(_reportServiceError, _requestNavigation),
+    );
   }
 
   Future<void> syncGradeTopic({required String gradeId}) async {

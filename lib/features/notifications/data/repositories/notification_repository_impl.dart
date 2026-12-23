@@ -52,14 +52,16 @@ class NotificationRepositoryImpl implements NotificationRepository {
       final previousGradeId =
           (await _topicLocalDataSource.getSubscribedGradeId())?.trim();
 
-      if (previousGradeId == normalizedGradeId) return;
-
+      // Resubscribing is idempotent and repairs a subscription lost with the
+      // previous FCM registration, which the cached grade alone cannot detect.
       await _remoteDataSource.subscribeToGradeTopic(gradeId: normalizedGradeId);
 
       var previousGradeUnsubscribed = false;
 
       try {
-        if (previousGradeId != null && previousGradeId.isNotEmpty) {
+        if (previousGradeId != null &&
+            previousGradeId.isNotEmpty &&
+            previousGradeId != normalizedGradeId) {
           await _remoteDataSource.unsubscribeFromGradeTopic(
             gradeId: previousGradeId,
           );

@@ -25,6 +25,14 @@
             </intent-filter>
         </activity>
 
+        <!-- Keeps FCM notifications on the app's high-importance channel. -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="high_importance_channel_v2"/>
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_notification"/>
+
         <!-- Used by Flutter to generate GeneratedPluginRegistrant.java. -->
         <meta-data
             android:name="flutterEmbedding"

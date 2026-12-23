@@ -1,4 +1,6 @@
 import 'package:bta3_physia/core/helper/spacer.dart';
+import 'package:bta3_physia/core/style/app_color.dart';
+import 'package:bta3_physia/core/style/textstyles.dart';
 import 'package:bta3_physia/features/notifications/presentation/cubit/notifications_cubit.dart';
 import 'package:bta3_physia/features/notifications/presentation/cubit/notifications_state.dart';
 import 'package:bta3_physia/features/notifications/presentation/widgets/notifications_screen_content_widgets/notification_app_bar.dart';
@@ -27,6 +29,15 @@ class NotificationsScreenContent extends StatelessWidget {
             children: [
               NotificationAppBar(isPermission: isPermissionState),
               verticalSpace(16),
+              if (state.serviceError != null) ...[
+                Text(
+                  state.serviceError!.message,
+                  textAlign: TextAlign.center,
+                  style: AppTextStyle.font14TextMutedRegularTajawal()
+                      .copyWith(color: ColorPalette.wine200),
+                ),
+                verticalSpace(16),
+              ],
               if (state.viewMode == NotificationsViewMode.list) ...[
                 NotificationFilterTabs(state: state),
                 verticalSpace(14),
