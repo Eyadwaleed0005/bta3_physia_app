@@ -15,9 +15,11 @@ class AppLoadingIndicator extends StatelessWidget {
     this.wavelength = 12,
     this.waveSpeed = 10,
     this.title = 'جارٍ التحميل',
+    this.titleColor,
   });
 
   final Color color;
+  final Color? titleColor;
   final Color backgroundColor;
   final double size;
   final double strokeWidth;
@@ -45,7 +47,7 @@ class AppLoadingIndicator extends StatelessWidget {
         Text(
           title,
           style: AppTextStyle.font16TextPrimaryBoldTajawal().copyWith(
-            color: color,
+            color: titleColor ?? color,
           ),
         ),
       ],

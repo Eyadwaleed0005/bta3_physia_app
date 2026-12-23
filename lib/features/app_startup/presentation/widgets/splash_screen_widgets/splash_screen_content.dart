@@ -59,7 +59,7 @@ class _SplashScreenContentState extends State<SplashScreenContent>
     if (route == null) return;
 
     _hasNavigated = true;
-    Navigator.of(context).pushReplacementNamed(route);
+    Navigator.of(context).pushNamedAndRemoveUntil(route, (_) => false);
   }
 
   @override

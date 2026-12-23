@@ -1,7 +1,9 @@
 import 'dart:async';
 
+import 'package:bta3_physia/core/helper/app_system_ui.dart';
 import 'package:bta3_physia/core/style/app_color.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 
 import 'lesson_video_controls.dart';
@@ -57,44 +59,45 @@ class _LessonVideoFullscreenPageState extends State<LessonVideoFullscreenPage> {
   Future<void> _pauseOnExit() async {
     try {
       await _controller.pauseVideo();
-    } catch (_) {
-      // قد يكون المشغّل اتقفل بالفعل.
-    }
+    } catch (_) {}
   }
 
   @override
   Widget build(BuildContext context) {
-    return PopScope<void>(
-      onPopInvokedWithResult: (didPop, result) {
-        if (didPop) {
-          _isClosing = true;
-          unawaited(_pauseOnExit());
-        }
-      },
-      child: Scaffold(
-        backgroundColor: ColorPalette.textBlack,
-        body: SafeArea(
-          child: SizedBox.expand(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                return Directionality(
-                  textDirection: TextDirection.ltr,
-                  child: YoutubePlayer(
-                    controller: _controller,
-                    aspectRatio: constraints.maxWidth / constraints.maxHeight,
-                    backgroundColor: ColorPalette.textBlack,
-                    autoFullScreen: false,
-                    enableFullScreenOnVerticalDrag: false,
-                    controlsBuilder: (context, isFullscreen) {
-                      return LessonVideoControls(
-                        key: ObjectKey(_controller),
-                        controller: _controller,
-                        onClose: _closeVideo,
-                      );
-                    },
-                  ),
-                );
-              },
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: AppSystemUi.light(),
+      child: PopScope<void>(
+        onPopInvokedWithResult: (didPop, result) {
+          if (didPop) {
+            _isClosing = true;
+            unawaited(_pauseOnExit());
+          }
+        },
+        child: Scaffold(
+          backgroundColor: ColorPalette.textBlack,
+          body: SafeArea(
+            child: SizedBox.expand(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  return Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: YoutubePlayer(
+                      controller: _controller,
+                      aspectRatio: constraints.maxWidth / constraints.maxHeight,
+                      backgroundColor: ColorPalette.textBlack,
+                      autoFullScreen: false,
+                      enableFullScreenOnVerticalDrag: false,
+                      controlsBuilder: (context, isFullscreen) {
+                        return LessonVideoControls(
+                          key: ObjectKey(_controller),
+                          controller: _controller,
+                          onClose: _closeVideo,
+                        );
+                      },
+                    ),
+                  );
+                },
+              ),
             ),
           ),
         ),

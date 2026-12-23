@@ -1,6 +1,7 @@
 abstract final class RouteNames {
   const RouteNames._();
 
+  static const String rootScreen = '/';
   static const String splashScreen = '/splash_screen';
   static const String onboardingScreen = '/on_boarding_screen';
   static const String loginScreen = '/login_screen';

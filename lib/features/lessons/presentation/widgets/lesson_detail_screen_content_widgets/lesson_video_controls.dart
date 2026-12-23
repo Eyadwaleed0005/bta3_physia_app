@@ -362,8 +362,9 @@ class _LessonVideoControlsState extends State<LessonVideoControls> {
       child: IgnorePointer(
         child: Center(
           child: AppLoadingIndicator(
-            color: ColorPalette.primary,
-            size: 36.r,
+            color: ColorPalette.background,
+            titleColor: ColorPalette.background,
+            size: 30.r,
             strokeWidth: 3.r,
             wavelength: 14.r,
             waveSpeed: 10,
@@ -484,8 +485,21 @@ class _LessonVideoControlsState extends State<LessonVideoControls> {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  const IgnorePointer(
-                    child: ColoredBox(color: ColorPalette.cardFillSoft),
+                  IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            ColorPalette.textBlack.withValues(alpha: 0.55),
+                            ColorPalette.textBlack.withValues(alpha: 0.08),
+                            ColorPalette.textBlack.withValues(alpha: 0.55),
+                          ],
+                          stops: const [0, 0.5, 1],
+                        ),
+                      ),
+                    ),
                   ),
                   _buildTopControls(),
                   _buildPlaybackButton(),
